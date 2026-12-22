@@ -81,3 +81,5 @@ The rules above hold here too. Colors and scales are CSS variables: `--oev-accen
 Icons are your own SVGs that draw in `currentColor`, passed as elements: `icon={<Check />}`.
 
 `useTheme()` returns the same as on the iPhone. Use it for settings and drawings; everything else reads the CSS variables.
+
+In Next.js, a Server Component can use `Avatar`, `Card`, `Loading`, `buttonClass` and a `Chip` without `onPress`. Anything that takes a function, such as `onPress` or `onChange`, goes in a file with `'use client'`. On the server and in the first render `useTheme()` gives dark Ultraviolet, then the saved theme. The CSS variables have the saved theme from the start.
