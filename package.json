@@ -7,11 +7,13 @@
   "exports": {
     ".": "./src/index.ts",
     "./tokens": "./src/tokens/index.ts",
+    "./web": "./src/web/index.ts",
+    "./web.css": "./src/web/web.css",
     "./package.json": "./package.json"
   },
   "files": [
     "src",
-    "!src/**/*.test.*",
+    "!src/**/*.test.*", "!src/**/testing.ts",
     "GUIDE.md"
   ],
   "scripts": {
@@ -24,6 +26,7 @@
     "expo-image": "*",
     "expo-system-ui": "*",
     "react": ">=19",
+    "react-dom": ">=19",
     "react-native": "*",
     "react-native-safe-area-context": "*"
   },
@@ -37,6 +40,9 @@
     "expo-system-ui": {
       "optional": true
     },
+    "react-dom": {
+      "optional": true
+    },
     "react-native": {
       "optional": true
     },
@@ -47,23 +53,55 @@
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
     "@testing-library/react-native": "^14.1.1",
+    "@testing-library/user-event": "^14.6.15",
     "@types/jest": "^30.0.0",
     "@types/node": "^26.6.12",
     "@types/react": "~19.3.0",
+    "@types/react-dom": "~19.3.0",
     "expo": "~58.1.4",
     "expo-haptics": "~58.0.8",
     "expo-image": "~58.0.19",
     "expo-system-ui": "~58.0.7",
     "jest": "^30.5.2",
+    "jest-environment-jsdom": "^30.5.2",
     "jest-expo": "~58.0.17",
     "react": "19.3.0",
+    "react-dom": "19.3.0",
     "react-native": "0.88.2",
     "react-native-safe-area-context": "~5.11.1",
     "test-renderer": "^1.3.3",
     "typescript": "~6.0.3"
   },
   "jest": {
-    "preset": "jest-expo"
+    "projects": [
+      {
+        "displayName": "iphone",
+        "preset": "jest-expo",
+        "testPathIgnorePatterns": [
+          "/node_modules/",
+          "/src/web/"
+        ]
+      },
+      {
+        "displayName": "web",
+        "testEnvironment": "jsdom",
+        "testMatch": [
+          "<rootDir>/src/web/**/*.test.ts?(x)"
+        ],
+        "transform": {
+          "\\.[jt]sx?$": [
+            "babel-jest",
+            {
+              "presets": [
+                "babel-preset-expo"
+              ]
+            }
+          ]
+        }
+      }
+    ]
   }
 }
