@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 import { Appearance } from 'react-native';
 
-import { paletteFor } from '../tokens';
+import { paletteFor } from '../../tokens';
 
 import { ThemeProvider, useTheme, type ThemeStorage } from './ThemeProvider';
 

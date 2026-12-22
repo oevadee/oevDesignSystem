@@ -5,12 +5,27 @@ The design system of the oev apps: seven color themes in dark and light, a type 
 - Building an app with it: read [GUIDE.md](GUIDE.md).
 - Changing the library itself: read [AGENTS.md](AGENTS.md).
 
+One package, three imports. An app only gets what it imports:
+
+| Import | For | Needs |
+|---|---|---|
+| `oev-design-system/native` | iPhone apps | React Native and a few Expo packages |
+| `oev-design-system/web` | Web apps | React |
+| `oev-design-system/tokens` | Anything | Nothing |
+
+There is no plain `oev-design-system` import, so a web app cannot load React Native by mistake.
+
 ## Add it to an app
 
 It is installed straight from GitHub by version tag. There is no build step: apps compile the TypeScript source.
 
 ```bash
 pnpm add github:oevadee/oevDesignSystem#v0.1.0
+```
+
+### On the iPhone
+
+```bash
 pnpm expo install expo-haptics expo-image expo-system-ui react-native-safe-area-context
 ```
 
@@ -26,7 +41,7 @@ Jest skips `node_modules`, so let it compile this package. In the app's `jest` c
 Then wrap the app once:
 
 ```tsx
-import { ThemeProvider, type ThemeStorage } from 'oev-design-system';
+import { ThemeProvider, type ThemeStorage } from 'oev-design-system/native';
 
 // Made once, outside the component. Each app chooses its own keys.
 const storage: ThemeStorage = {
@@ -39,7 +54,7 @@ const storage: ThemeStorage = {
 
 ### On the web
 
-A web app installs the same package and needs only React:
+A web app installs the same package and needs only React. The Expo packages are optional peers, so pnpm does not install them:
 
 ```tsx
 import { createThemeStore, ThemeProvider } from 'oev-design-system/web';

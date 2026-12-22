@@ -39,6 +39,8 @@ Over a live camera or a photo, use the neutral `palettes[scheme]`, so that a tin
 
 ## Components
 
+Import these from `oev-design-system/native`. On the web, see below.
+
 | Component | When |
 |---|---|
 | `Screen` | The root of every screen. `scroll` for long content; add the `top` edge when there is no header |
@@ -60,7 +62,7 @@ Icons are SF Symbols by name, such as `checkmark`.
 
 ## Web
 
-`oev-design-system/web` has the same themes and components for React DOM. Import `oev-design-system/web.css` once. Never import `oev-design-system` itself on the web, because it needs React Native.
+`oev-design-system/web` has the same themes and components for React DOM. Import `oev-design-system/web.css` once. Never import `oev-design-system/native` on the web.
 
 The rules above hold here too. Colors and scales are CSS variables: `--oev-accent-text`, `--oev-spacing-md`, `--oev-radius-lg`. Text is 15px, 13px for captions and 17px for headings.
 

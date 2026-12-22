@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Appearance } from 'react-native';
 
-import { accentThemeIds } from '../tokens';
+import { accentThemeIds } from '../../tokens';
 
 import { AccentThemePicker } from './AccentThemePicker';
 import { ThemeProvider } from './ThemeProvider';

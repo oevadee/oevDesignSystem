@@ -4,12 +4,13 @@ Shared design system for the oev apps (oevFits, oevBody). Expo SDK 58, TypeScrip
 
 - [GUIDE.md](GUIDE.md) is what app builders read. Change it in the same pull request as the component it describes.
 - `src/tokens/` holds plain values and is also used on the web. It must never import React Native or Expo.
+- `src/native/` is the iPhone half. It never reaches `src/web/`.
 - `src/web/` is the React DOM half. It reaches only React and the tokens, and `src/web/boundaries.test.ts` checks that. Its look is in `web.css`, where every class starts with `oev-`. Keep names and props the same as on the iPhone where both have a component.
 - Nothing app-specific belongs here: no storage keys, no clothes, no food. Apps pass those in or keep them.
 - A new component needs a use in two apps, or a clear second one coming.
 - Every theme passes 4.5:1 contrast. `src/tokens/colors.test.ts` guards this: never loosen it.
 - Never add a `prepare`, `prepack` or `install` script (so no Husky). pnpm would then refuse to install the package from GitHub. `pnpm install` turns on the hooks in `.githooks/` instead.
-- Packages with native code are peer dependencies, so an app has only one copy. They are marked optional because a web app only needs `oev-design-system/tokens`.
+- Packages with native code are peer dependencies, so an app has only one copy. They are marked optional, so a web app installs none of them.
 - iOS 26-only features, such as Liquid Glass, need a fallback for iOS 18.
 - Use pnpm. Before finishing: `pnpm typecheck && pnpm test`.
 

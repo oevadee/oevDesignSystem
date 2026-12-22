@@ -19,7 +19,7 @@ import {
   type ColorScheme,
   type ThemeChoice,
   type ThemePreference,
-} from '../tokens';
+} from '../../tokens';
 
 export type Theme = {
   colors: Colors;

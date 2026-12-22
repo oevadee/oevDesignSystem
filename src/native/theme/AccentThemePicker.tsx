@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Text } from '../components/Text';
 
-import { accentThemeIds, accentThemes, minTouch, radius, spacing } from '../tokens';
+import { accentThemeIds, accentThemes, minTouch, radius, spacing } from '../../tokens';
 import { useTheme } from './ThemeProvider';
 
 const DOT = 36;

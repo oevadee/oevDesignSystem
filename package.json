@@ -5,7 +5,7 @@
   "private": true,
   "packageManager": "pnpm@11.29.1",
   "exports": {
-    ".": "./src/index.ts",
+    "./native": "./src/native/index.ts",
     "./tokens": "./src/tokens/index.ts",
     "./web": "./src/web/index.ts",
     "./web.css": "./src/web/web.css",
@@ -13,7 +13,8 @@
   },
   "files": [
     "src",
-    "!src/**/*.test.*", "!src/**/testing.ts",
+    "!src/**/*.test.*",
+    "!src/**/testing.ts",
     "GUIDE.md"
   ],
   "scripts": {
@@ -78,7 +79,7 @@
   "jest": {
     "projects": [
       {
-        "displayName": "iphone",
+        "displayName": "native",
         "preset": "jest-expo",
         "testPathIgnorePatterns": [
           "/node_modules/",

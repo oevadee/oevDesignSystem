@@ -35,8 +35,8 @@ test('the tokens reach no package', () => {
   expect([...reachable('tokens/index.ts').packages]).toEqual([]);
 });
 
-test('the iPhone entry never reaches the web half', () => {
-  const { files, packages } = reachable('index.ts');
+test('the native entry never reaches the web half', () => {
+  const { files, packages } = reachable('native/index.ts');
   expect(packages).toContain('react-native');
   expect([...files].filter((file) => file.startsWith('web/'))).toEqual([]);
 });
