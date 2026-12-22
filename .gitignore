@@ -1,0 +1,5 @@
+node_modules/
+*.tsbuildinfo
+expo-env.d.ts
+.expo/
+.DS_Store
