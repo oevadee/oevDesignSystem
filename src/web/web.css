@@ -1,0 +1,201 @@
+/*
+ * The look of `oev-design-system/web`. Every class and variable starts with `oev-`, so none clash with an
+ * app's own. The colours below are dark Ultraviolet; a theme store replaces them on the root element.
+ * `web.css.test.ts` keeps the variables equal to src/tokens.
+ */
+:root {
+  --oev-background: #0E0A1A;
+  --oev-surface: #1A1430;
+  --oev-text: #F4F1FF;
+  --oev-text-muted: #A79FC4;
+  --oev-line: #2C2448;
+  --oev-accent: #9B6DFF;
+  --oev-on-accent: #0B0B0C;
+  --oev-accent-text: #A886FF;
+  --oev-accent-soft: #9B6DFF2E;
+  --oev-glass: #1A1430D9;
+  --oev-danger: #FF8A80;
+
+  --oev-spacing-xs: 4px;
+  --oev-spacing-sm: 8px;
+  --oev-spacing-md: 16px;
+  --oev-spacing-lg: 24px;
+  --oev-spacing-xl: 32px;
+  --oev-spacing-xxl: 48px;
+  --oev-radius-sm: 8px;
+  --oev-radius-md: 12px;
+  --oev-radius-lg: 20px;
+  --oev-radius-xl: 28px;
+  --oev-radius-full: 999px;
+  --oev-min-touch: 44px;
+}
+
+/* No weight at all, so any rule of the app wins. */
+:where(:root) {
+  color-scheme: dark;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+  font-size: 15px;
+  line-height: 1.4;
+  background: var(--oev-background);
+  color: var(--oev-text);
+}
+:where([class^='oev-'], [class*=' oev-']) { box-sizing: border-box; }
+
+/* Words */
+.oev-heading { margin: 0; font-size: 17px; line-height: 1.3; font-weight: 600; color: var(--oev-text); }
+.oev-muted { margin: 0; color: var(--oev-text-muted); }
+.oev-note { display: block; margin: 0; font-size: 13px; color: var(--oev-text-muted); }
+.oev-error { margin: 0; font-size: 13px; color: var(--oev-danger); }
+
+/* Kept for the keyboard and screen readers. The element around it shows the state. */
+.oev-hidden-input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+
+/* Focus, the same everywhere */
+.oev-button:focus-visible, .oev-icon-button:focus-visible, .oev-chip:focus-visible, .oev-switch-row:focus-visible,
+.oev-segment:has(:focus-visible), .oev-swatch:has(:focus-visible) {
+  outline: 2px solid var(--oev-accent-text);
+  outline-offset: 2px;
+}
+
+/* Button */
+.oev-button {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 40px;
+  padding: 0 18px; border: 1px solid transparent; border-radius: var(--oev-radius-full);
+  background: transparent; color: var(--oev-text); font: inherit; font-weight: 600; text-align: center; text-decoration: none;
+  cursor: pointer; transition: opacity 0.15s;
+}
+.oev-button-content { display: inline-flex; align-items: center; justify-content: center; gap: var(--oev-spacing-sm); }
+.oev-button-primary { background: var(--oev-accent); color: var(--oev-on-accent); }
+.oev-button-secondary { border-color: var(--oev-line); }
+.oev-button-soft { background: var(--oev-accent-soft); color: var(--oev-accent-text); }
+.oev-button-quiet { color: var(--oev-accent-text); padding: 0 var(--oev-spacing-sm); }
+.oev-button-danger { border-color: var(--oev-line); color: var(--oev-danger); }
+/* The background colour reads on `danger` in every theme; `on-accent` does not. */
+.oev-button-destructive { background: var(--oev-danger); color: var(--oev-background); }
+.oev-button.oev-small { min-height: 32px; padding: 0 14px; font-size: 13px; }
+.oev-button-quiet.oev-small { padding: 0 var(--oev-spacing-sm); }
+.oev-button.oev-large { min-height: 56px; padding: 0 var(--oev-spacing-lg); font-size: 17px; font-weight: 700; }
+.oev-button:disabled { opacity: 0.4; cursor: default; }
+/* Keeps its size while loading. */
+.oev-button.oev-loading { opacity: 1; }
+.oev-loading > .oev-button-content { opacity: 0; }
+.oev-loading > .oev-spinner { position: absolute; }
+
+/* Icon button */
+.oev-icon-button {
+  flex: none; display: inline-grid; place-items: center; padding: 0; border: 1px solid var(--oev-line);
+  border-radius: 50%; background: var(--oev-surface); color: var(--oev-text); cursor: pointer; transition: opacity 0.15s;
+}
+.oev-icon-button:disabled { opacity: 0.4; cursor: default; }
+.oev-icon-button-box { display: inline-flex; flex-direction: column; align-items: center; gap: var(--oev-spacing-xs); }
+.oev-icon-button-caption { font-size: 12px; font-weight: 600; color: var(--oev-text-muted); }
+.oev-icon-button.oev-danger, .oev-icon-button-caption.oev-danger { color: var(--oev-danger); }
+
+/* Chip and segments */
+.oev-chip, .oev-segment {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 32px; padding: 0 12px;
+  border: 1px solid var(--oev-line); border-radius: var(--oev-radius-full); background: transparent;
+  color: var(--oev-text-muted); font: inherit; font-size: 13px; transition: background 0.15s, border-color 0.15s;
+}
+button.oev-chip, .oev-segment { cursor: pointer; }
+.oev-chip.oev-selected, .oev-segment:has(:checked) {
+  border-color: var(--oev-accent); background: var(--oev-accent-soft); color: var(--oev-text);
+}
+.oev-chip:disabled, .oev-segment:has(:disabled) { opacity: 0.4; cursor: default; }
+.oev-chip-count { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.oev-segmented { display: flex; flex-wrap: wrap; gap: var(--oev-spacing-sm); }
+.oev-segment { position: relative; flex-direction: row; }
+
+/* Text field */
+.oev-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.oev-field-label { display: block; font-size: 13px; color: var(--oev-text-muted); }
+.oev-input {
+  width: 100%; min-height: 42px; padding: 0 12px; border: 1px solid var(--oev-line); border-radius: var(--oev-radius-md);
+  background: var(--oev-background); color: var(--oev-text); font: inherit; caret-color: var(--oev-accent-text);
+}
+.oev-input::placeholder { color: var(--oev-text-muted); opacity: 1; }
+.oev-input:focus { outline: 2px solid var(--oev-accent-text); outline-offset: -1px; border-color: transparent; }
+.oev-input[aria-invalid='true'] { border-color: var(--oev-danger); }
+.oev-input:disabled { opacity: 0.4; }
+
+/* Switch */
+.oev-switch-row {
+  width: 100%; min-height: var(--oev-min-touch); display: flex; align-items: center; gap: var(--oev-spacing-md);
+  padding: 6px 0; border: 0; border-radius: var(--oev-radius-sm); background: none; color: var(--oev-text);
+  font: inherit; text-align: left; cursor: pointer;
+}
+.oev-switch-row:disabled { opacity: 0.4; cursor: default; }
+.oev-switch-words { flex: 1 1 auto; min-width: 0; }
+.oev-switch { flex: none; position: relative; width: 44px; height: 26px; border-radius: 13px; background: var(--oev-line); transition: background 0.15s; }
+.oev-switch::after {
+  content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
+  background: #FFFFFF; box-shadow: 0 1px 3px #0000004D; transition: transform 0.15s;
+}
+[aria-checked='true'] > .oev-switch { background: var(--oev-accent); }
+[aria-checked='true'] > .oev-switch::after { transform: translateX(18px); }
+
+/* Card */
+.oev-card {
+  display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: var(--oev-spacing-md);
+  border: 1px solid var(--oev-line); border-radius: var(--oev-radius-lg); background: var(--oev-surface); color: var(--oev-text);
+}
+.oev-card-head { display: flex; align-items: center; gap: 12px; }
+.oev-card-icon {
+  flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px;
+  background: var(--oev-accent-soft); color: var(--oev-accent-text);
+}
+.oev-card-action { margin-left: auto; }
+
+/* Avatar */
+.oev-avatar { flex: none; display: inline-grid; place-items: center; border-radius: 50%; object-fit: cover; font-weight: 700; line-height: 1; }
+
+/* Dialog */
+.oev-dialog {
+  width: min(420px, calc(100vw - 32px)); padding: 0; border: 1px solid var(--oev-line); border-radius: var(--oev-radius-lg);
+  background: var(--oev-surface); color: var(--oev-text);
+}
+.oev-dialog::backdrop { background: rgb(0 0 0 / 0.6); }
+.oev-dialog-content { display: flex; flex-direction: column; gap: 12px; padding: var(--oev-spacing-lg); }
+.oev-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; margin-top: var(--oev-spacing-xs); }
+
+/* Empty and loading */
+.oev-empty {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--oev-spacing-sm);
+  padding: var(--oev-spacing-lg); text-align: center;
+}
+.oev-empty > .oev-button { margin-top: var(--oev-spacing-sm); }
+.oev-loading-line { display: flex; align-items: center; gap: var(--oev-spacing-sm); margin: 0; color: var(--oev-text-muted); }
+.oev-spinner {
+  flex: none; display: inline-block; width: 18px; height: 18px; border: 2px solid currentColor; border-top-color: transparent;
+  border-radius: 50%; animation: oev-spin 0.8s linear infinite;
+}
+@keyframes oev-spin { to { transform: rotate(360deg); } }
+
+/* Theme picker */
+.oev-theme-picker { display: flex; flex-direction: column; gap: var(--oev-spacing-sm); }
+.oev-swatches { display: flex; flex-wrap: wrap; gap: 2px; }
+.oev-swatch { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border: 2px solid transparent; border-radius: 50%; cursor: pointer; }
+.oev-swatch:has(:checked) { border-color: var(--oev-accent-text); }
+.oev-swatch-dot { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; }
+.oev-swatch-dot svg { visibility: hidden; }
+.oev-swatch:has(:checked) svg { visibility: visible; }
+
+@media (hover: hover) {
+  .oev-button:hover:enabled, a.oev-button:hover, .oev-icon-button:hover:enabled { opacity: 0.85; }
+  button.oev-chip:hover:enabled, .oev-segment:hover:has(:enabled) { border-color: var(--oev-accent); }
+}
+
+/* Fingers: Apple's 44 points, and 16px text so that iOS does not zoom in on a text box. */
+@media (pointer: coarse) {
+  .oev-button, .oev-button.oev-small, button.oev-chip, .oev-segment, .oev-input { min-height: var(--oev-min-touch); }
+  .oev-button.oev-large { min-height: 56px; }
+  .oev-icon-button { min-width: var(--oev-min-touch); min-height: var(--oev-min-touch); }
+  .oev-input { font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oev-button, .oev-icon-button, .oev-chip, .oev-segment, .oev-switch, .oev-switch::after { transition: none; }
+  /* Still says "busy", without turning. */
+  .oev-spinner { animation: oev-pulse 2s ease-in-out infinite; }
+}
+@keyframes oev-pulse { 50% { opacity: 0.4; } }
