@@ -15,6 +15,7 @@ export type ThemeStoreOptions = {
   /**
    * Where the background colour is kept, for a line in index.html that paints it before the first
    * render, so that a light theme does not flash dark. `<storageKey>-background` when left out.
+   * A page rendered on a server uses `themeScript` instead.
    */
   backgroundKey?: string;
   /** CSS variables of the app's own that follow the theme, set together with the library's. */

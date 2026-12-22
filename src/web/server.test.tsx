@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 import { renderToString } from 'react-dom/server';
 
-import { AccentThemePicker, createThemeStore, paletteFor, ThemeProvider, useTheme } from '.';
+import { AccentThemePicker, createThemeStore, paletteFor, ThemeProvider, themeScript, useTheme } from '.';
 
 test('there is no browser here', () => {
   expect(typeof window).toBe('undefined');
@@ -22,6 +22,10 @@ test('a server renders the default theme', () => {
   );
   expect(html).toContain(paletteFor('ultraviolet', 'dark').background);
   expect(html).toContain('Ultraviolet');
+});
+
+test('a server can make the theme script', () => {
+  expect(themeScript({ storageKey: 'app.theme' })).toContain('app.theme');
 });
 
 /** React refuses these in a Server Component. The other files stay without the line, so both sides can use them. */
