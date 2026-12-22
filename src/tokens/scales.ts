@@ -1,4 +1,5 @@
-import type { TextStyle } from 'react-native';
+// Written out, not taken from React Native: a web app has no such package to check against.
+type TextSize = { fontSize: number; lineHeight: number; fontWeight: '400' | '600' | '700'; letterSpacing?: number };
 
 /** Multiples of 4. */
 export const spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32, xxl: 48 } as const;
@@ -15,6 +16,6 @@ export const type = {
   heading: { fontSize: 20, lineHeight: 26, fontWeight: '600', letterSpacing: -0.2 },
   body: { fontSize: 17, lineHeight: 24, fontWeight: '400' },
   caption: { fontSize: 13, lineHeight: 18, fontWeight: '400' },
-} as const satisfies Record<string, TextStyle>;
+} as const satisfies Record<string, TextSize>;
 
 export type TextVariant = keyof typeof type;
