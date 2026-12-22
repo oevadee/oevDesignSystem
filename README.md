@@ -37,7 +37,30 @@ const storage: ThemeStorage = {
 <ThemeProvider storage={storage}>{children}</ThemeProvider>
 ```
 
-And add this to the app's `AGENTS.md`, so every Claude session follows it:
+### On the web
+
+A web app installs the same package and needs only React:
+
+```tsx
+import { createThemeStore, ThemeProvider } from 'oev-design-system/web';
+import 'oev-design-system/web.css';
+
+// Made once, outside the component. `variables` is only for colors of the app's own.
+const theme = createThemeStore({ storageKey: 'my-app.theme' });
+theme.apply();
+
+<ThemeProvider store={theme}>{children}</ThemeProvider>
+```
+
+A light theme would flash dark before the script loads. This line in the `<head>` of `index.html` prevents it:
+
+```html
+<script>try { const color = localStorage.getItem('my-app.theme-background'); if (color) document.documentElement.style.setProperty('--oev-background', color); } catch {}</script>
+```
+
+## Tell Claude about it
+
+Add this to the app's `AGENTS.md`, so every Claude session follows it:
 
 ```md
 - The design comes from oevDesignSystem. Read `node_modules/oev-design-system/GUIDE.md` before any UI work.

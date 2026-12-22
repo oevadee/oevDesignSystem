@@ -4,6 +4,7 @@ Shared design system for the oev apps (oevFits, oevBody). Expo SDK 58, TypeScrip
 
 - [GUIDE.md](GUIDE.md) is what app builders read. Change it in the same pull request as the component it describes.
 - `src/tokens/` holds plain values and is also used on the web. It must never import React Native or Expo.
+- `src/web/` is the React DOM half. It reaches only React and the tokens, and `src/web/boundaries.test.ts` checks that. Its look is in `web.css`, where every class starts with `oev-`. Keep names and props the same as on the iPhone where both have a component.
 - Nothing app-specific belongs here: no storage keys, no clothes, no food. Apps pass those in or keep them.
 - A new component needs a use in two apps, or a clear second one coming.
 - Every theme passes 4.5:1 contrast. `src/tokens/colors.test.ts` guards this: never loosen it.

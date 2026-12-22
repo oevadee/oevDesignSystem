@@ -60,4 +60,22 @@ Icons are SF Symbols by name, such as `checkmark`.
 
 ## Web
 
-`oev-design-system/tokens` has the same themes and scales as plain values, with no React Native in it. Set the colors as CSS variables on the root element with `paletteFor(theme, scheme)`. Never import `oev-design-system` itself on the web.
+`oev-design-system/web` has the same themes and components for React DOM. Import `oev-design-system/web.css` once. Never import `oev-design-system` itself on the web, because it needs React Native.
+
+The rules above hold here too. Colors and scales are CSS variables: `--oev-accent-text`, `--oev-spacing-md`, `--oev-radius-lg`. Text is 15px, 13px for captions and 17px for headings.
+
+| Component | Different from the iPhone |
+|---|---|
+| `Button` | Also `small`, and `type="submit"` for forms. For a link, use `<a className={buttonClass({ variant })}>` |
+| `IconButton` | 40px on a computer, never under 44px on a touch screen |
+| `Chip`, `Segmented`, `EmptyState`, `AccentThemePicker` | The same |
+| `TextField` | Shows its own `label`, `note` and `error` |
+| `Switch` | A whole row: label, note and switch |
+| `Card` | In place of `SettingsCard`. Title, icon and `action` are optional |
+| `Avatar` | A picture, or a first letter on a color. Pass an id that never changes as `seed` |
+| `ConfirmDialog` | In place of `confirmDiscard`. Name the action on the button, and set `destructive` when it cannot be undone |
+| `Loading` | One line with a spinner. When loading fails, show an `EmptyState` with a retry action |
+
+Icons are your own SVGs that draw in `currentColor`, passed as elements: `icon={<Check />}`.
+
+`useTheme()` returns the same as on the iPhone. Use it for settings and drawings; everything else reads the CSS variables.
