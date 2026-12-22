@@ -1,0 +1,25 @@
+# oevDesignSystem
+
+Shared design system for the oev apps (oevFits, oevBody). Expo SDK 58, TypeScript, iPhone with iOS 17+.
+
+- [GUIDE.md](GUIDE.md) is what app builders read. Change it in the same pull request as the component it describes.
+- `src/tokens/` holds plain values and is also used on the web. It must never import React Native or Expo.
+- Nothing app-specific belongs here: no storage keys, no clothes, no food. Apps pass those in or keep them.
+- A new component needs a use in two apps, or a clear second one coming.
+- Every theme passes 4.5:1 contrast. `src/tokens/colors.test.ts` guards this: never loosen it.
+- Never add a `prepare`, `prepack` or `install` script (so no Husky). pnpm would then refuse to install the package from GitHub. `pnpm install` turns on the hooks in `.githooks/` instead.
+- Packages with native code are peer dependencies, so an app has only one copy. They are marked optional because a web app only needs `oev-design-system/tokens`.
+- iOS 26-only features, such as Liquid Glass, need a fallback for iOS 18.
+- Use pnpm. Before finishing: `pnpm typecheck && pnpm test`.
+
+## Commits and branches
+
+- Conventional Commits, with the part that changed as the scope: `feat(tokens): …`, `fix(components): …`, `feat(theme): …`, `docs: …`, `chore: …`. commitlint checks them in the commit hook and on every pull request.
+- One commit is one idea. A new component, its test and its line in the guide go together; a color change goes on its own.
+- Name a branch after what it delivers: `feat/<name>`, `fix/<name>`, `docs/<name>`, `chore/<name>`. Never `claude/…`.
+- One branch and pull request per topic, always from the latest `main`.
+- Say why in the body when the subject does not make it obvious. Mark a change that breaks apps with `!`, such as `feat(theme)!: …`.
+
+## Releasing
+
+Apps pin a tag, so nothing changes in an app until it moves to a new one. After a merge, bump `version` in `package.json` and push a matching tag, such as `v0.2.0`. A change that alters how existing screens look or a prop's name is a new minor version, and says so in the release notes.
