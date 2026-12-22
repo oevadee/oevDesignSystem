@@ -1,8 +1,10 @@
+'use client';
+
 import { createContext, useContext, useMemo, useSyncExternalStore, type ReactNode } from 'react';
 
 import type { AccentTheme, ThemePreference } from '../../tokens';
 
-import type { ThemeState, ThemeStore } from './store';
+import { serverThemeState, type ThemeState, type ThemeStore } from './store';
 
 /** The same shape as `useTheme()` on the iPhone. */
 export type Theme = ThemeState & {
@@ -26,7 +28,7 @@ export function ThemeProvider({ children, store }: ThemeProviderProps) {
 export function useTheme(): Theme {
   const store = useContext(StoreContext);
   if (!store) throw new Error('useTheme must be used inside ThemeProvider');
-  const state = useSyncExternalStore(store.subscribe, store.get);
+  const state = useSyncExternalStore(store.subscribe, store.get, () => serverThemeState);
   return useMemo(
     () => ({
       ...state,

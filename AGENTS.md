@@ -6,6 +6,7 @@ Shared design system for the oev apps (oevFits, oevBody). Expo SDK 58, TypeScrip
 - `src/tokens/` holds plain values and is also used on the web. It must never import React Native or Expo.
 - `src/native/` is the iPhone half. It never reaches `src/web/`.
 - `src/web/` is the React DOM half. It reaches only React and the tokens, and `src/web/boundaries.test.ts` checks that. Its look is in `web.css`, where every class starts with `oev-`. Keep names and props the same as on the iPhone where both have a component.
+- `src/web/` is also rendered on a server by Next.js. Never touch `window` or `document` while a file loads or a component renders. A file that uses hooks or context starts with `'use client'`, and no other file does: `src/web/server.test.tsx` checks both.
 - Nothing app-specific belongs here: no storage keys, no clothes, no food. Apps pass those in or keep them.
 - A new component needs a use in two apps, or a clear second one coming.
 - Every theme passes 4.5:1 contrast. `src/tokens/colors.test.ts` guards this: never loosen it.

@@ -36,15 +36,33 @@ export type ThemeStore = {
   subscribe: (listener: () => void) => () => void;
 };
 
+/** What a server renders, where nobody's choice is known: the default theme, as in `web.css`. */
+export const serverThemeState: ThemeState = stateOf(parseThemeChoice(null), false);
+
+const serverStore: ThemeStore = {
+  apply: () => {},
+  set: () => {},
+  get: () => serverThemeState,
+  subscribe: () => () => {},
+};
+
+function stateOf({ preference, accentTheme }: ThemeChoice, deviceIsLight: boolean): ThemeState {
+  const scheme = preference === 'system' ? (deviceIsLight ? 'light' : 'dark') : preference;
+  return { preference, accentTheme, scheme, colors: paletteFor(accentTheme, scheme) };
+}
+
 /**
  * The theme of a web app: the choice, kept in this browser, as CSS variables on the root element.
  * Follows the device and changes made in other tabs. Make one, outside any component.
+ * On a server it stays on the default theme and does nothing.
  */
 export function createThemeStore({
   storageKey,
   backgroundKey = `${storageKey}-background`,
   variables,
 }: ThemeStoreOptions): ThemeStore {
+  if (typeof window === 'undefined') return serverStore;
+
   const system = window.matchMedia('(prefers-color-scheme: light)');
   const listeners = new Set<() => void>();
   let state = resolve(read());
@@ -57,9 +75,8 @@ export function createThemeStore({
     }
   }
 
-  function resolve({ preference, accentTheme }: ThemeChoice): ThemeState {
-    const scheme = preference === 'system' ? (system.matches ? 'light' : 'dark') : preference;
-    return { preference, accentTheme, scheme, colors: paletteFor(accentTheme, scheme) };
+  function resolve(choice: ThemeChoice): ThemeState {
+    return stateOf(choice, system.matches);
   }
 
   function save(key: string, value: string): void {
