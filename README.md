@@ -73,6 +73,57 @@ A light theme would flash dark before the script loads. This line in the `<head>
 <script>try { const color = localStorage.getItem('my-app.theme-background'); if (color) document.documentElement.style.setProperty('--oev-background', color); } catch {}</script>
 ```
 
+### On the web with Next.js
+
+Next.js renders on a server first, so three things differ. Tested with Next.js 16.5 and the App Router.
+
+The package is TypeScript source, so Next.js has to compile it:
+
+```ts
+// next.config.ts
+export default { transpilePackages: ['oev-design-system'] };
+```
+
+The store goes in a client file:
+
+```tsx
+// app/theme.tsx
+'use client';
+
+import { createThemeStore, ThemeProvider } from 'oev-design-system/web';
+import type { ReactNode } from 'react';
+
+const theme = createThemeStore({ storageKey: 'my-app.theme' });
+theme.apply();
+
+export function Theme({ children }: { children: ReactNode }) {
+  return <ThemeProvider store={theme}>{children}</ThemeProvider>;
+}
+```
+
+The server does not know the saved theme. `themeScript` paints it before anything shows, in place of the `<head>` line above. Give it the same `storageKey` and `variables` as the store:
+
+```tsx
+// app/layout.tsx
+import { themeScript } from 'oev-design-system/web';
+import 'oev-design-system/web.css';
+
+import { Theme } from './theme';
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <body>
+        <script dangerouslySetInnerHTML={{ __html: themeScript({ storageKey: 'my-app.theme' }) }} />
+        <Theme>{children}</Theme>
+      </body>
+    </html>
+  );
+}
+```
+
+`suppressHydrationWarning` is needed because the script changes `<html>` before React starts. It covers only that element.
+
 ## Tell Claude about it
 
 Add this to the app's `AGENTS.md`, so every Claude session follows it:
