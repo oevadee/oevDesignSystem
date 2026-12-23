@@ -1,10 +1,10 @@
 import { act, renderHook } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
-import { Appearance } from 'react-native';
+import { Appearance, AppState } from 'react-native';
 
-import { paletteFor } from '../../tokens';
+import { paletteFor, type ThemeStorage } from '../../tokens';
 
-import { ThemeProvider, useTheme, type ThemeStorage } from './ThemeProvider';
+import { ThemeProvider, useTheme } from './ThemeProvider';
 
 let saved: Record<string, unknown> = {};
 const storage: ThemeStorage = {
@@ -84,4 +84,23 @@ test('works without storage', async () => {
   const { result } = await renderHook(() => useTheme(), { wrapper: ThemeProvider });
   await act(async () => result.current.setAccentTheme('cobalt'));
   expect(result.current.colors).toBe(paletteFor('cobalt', 'dark'));
+});
+
+test('shows a theme that came from another app, and looks for one when the app comes to the front', async () => {
+  let tell: Parameters<NonNullable<ThemeStorage['subscribe']>>[0] = () => {};
+  const refresh = jest.fn(async () => {});
+  const listen = jest.spyOn(AppState, 'addEventListener');
+  const synced: ThemeStorage = { ...storage, refresh, subscribe: (listener) => { tell = listener; return () => {}; } };
+  const { result } = await renderHook(() => useTheme(), {
+    wrapper: ({ children }: { children: ReactNode }) => <ThemeProvider storage={synced}>{children}</ThemeProvider>,
+  });
+  await act(async () => tell({ accentTheme: 'hotPink' }));
+  expect(result.current.colors).toBe(paletteFor('hotPink', 'dark'));
+  expect(saved).toEqual({}); // It is saved already where it came from.
+
+  const change = listen.mock.lastCall![1] as (state: string) => void;
+  change('background');
+  expect(refresh).not.toHaveBeenCalled();
+  change('active');
+  expect(refresh).toHaveBeenCalledTimes(1);
 });

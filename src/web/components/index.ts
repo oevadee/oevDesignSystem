@@ -8,5 +8,6 @@ export { EmptyState, type EmptyStateProps } from './EmptyState';
 export { IconButton, type IconButtonProps } from './IconButton';
 export { Loading } from './Loading';
 export { Segmented, type SegmentedProps } from './Segmented';
+export { Settings, type SettingsAccount, type SettingsProps } from './Settings';
 export { Switch, type SwitchProps } from './Switch';
 export { TextField, type TextFieldProps } from './TextField';
