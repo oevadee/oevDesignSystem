@@ -2,6 +2,16 @@
 
 Read this before you build or change a screen in an app that uses `oev-design-system`. "Make it look like oevFits" means: follow this file.
 
+## The feel
+
+A calm, dark app with one loud color. Every oev app should look like the same person made it.
+
+- **Color comes from the theme.** The background, the cards and even the gray text carry a little of the theme's hue. On top of that there is one accent, used sparingly: the main button, what is selected, a progress bar. A screen with accent everywhere has none.
+- **Flat and round.** Depth comes from `surface` on `background`, not from shadows or gradients. Only a button that floats over the content has a shadow. Corners are generous, and the biggest action is a full pill.
+- **The content is the hero.** A photo, a number or today's plan is the largest thing on the screen. Controls stay quiet around it.
+- **Two or three text sizes per screen.** One bold title, headings on cards, small muted captions for the rest. Weight and `textMuted` make the order clear, not more sizes.
+- **Little motion.** Presses fade, and the main button gives a light tap. `Confetti` is for rare, earned moments. Reduce Motion always wins.
+
 ## Rules
 
 1. Look for a component here before you write one. Never style a bare `Pressable`, `Text` or `TextInput` to look like one of these.
@@ -59,6 +69,43 @@ Import these from `oev-design-system/native`. On the web, see below.
 | `AccentThemePicker` | The row of seven theme dots, for settings or profile |
 
 Icons are SF Symbols by name, such as `checkmark`.
+
+## Layouts
+
+### On the iPhone
+
+- **Tabs**: three to five native tabs, each one word with a filled SF Symbol when selected. The first is Today: what matters now, and the quickest way to act on it. Use `accentText` for the tint.
+- **A tab's screen**: `Screen scroll` with `gap: spacing.md`. The title comes first, on the left, with at most two `IconButton`s of size 44 on the right. Then what needs an answer, then the main content, then the history.
+- **Settings and profile** open from the top right. They are not tabs.
+- **Cards** hold everything that belongs together: `surface`, `radius.lg`, `spacing.md` inside, no border. `SettingsCard` does this with a title and an icon.
+- **Tiles**, two in a row with `spacing.md` between them, suit a few equal things. Each has an icon on an `accentSoft` square, a name, one big value and a muted caption.
+- **Rows** in a card have the name in `body` and the details below in a muted `caption`, joined with ` · `. A hairline in `line` separates them. The whole row opens the item.
+- **A detail screen** starts with the picture, the title and one muted line, all centered, then one card per subject. Deleting comes last.
+- **Adding and editing** open as a modal, one column, with the save button at the end. Ask with `confirmDiscard` before unsaved work is lost.
+- **Several steps**, such as onboarding, use a full-screen modal with `StepHeader`: one question per step, the main button at the bottom and a `quiet` Skip below it.
+- **Settings** is a stack of `SettingsCard`s. One of them holds `AccentThemePicker` and a `Segmented` for Dark, Light and System.
+- **Navigation** gets its colors from the theme too: `background` for the header and the screens, `text` for titles, `accentText` for back buttons. The header has no shadow.
+
+### On the web
+
+- One centered column, 880px wide at most, with `md` at the sides and between cards. A sign-in or a single form is 400px wide.
+- The same places as the tabs, in the same order, in a bar at the top. Up to 640px wide they move behind a menu button. A dense tool for a computer may use a sidebar instead.
+- The page starts with a 28px title on the left and its actions on the right, wrapping below on a phone.
+- Cards that are alike sit in a grid that fills the width: `repeat(auto-fill, minmax(min(300px, 100%), 1fr))`.
+- Web cards have a 1px `line` border. `Card` draws it.
+
+### Every screen has four states
+
+Loading, empty, failed and full. Empty says what will appear here and offers the action that fills it. Failed says what happened and offers "Try again". Both are an `EmptyState`.
+
+## Words
+
+- Short, plain sentences, spoken to "you". Sentence case everywhere, also on buttons and titles.
+- A button names what it does: "Add a pet", "Save and add another". Never "OK", "Submit" or "Yes".
+- An empty title says what is missing, "No pets yet", and the body says what to do, "Add your first pet to start."
+- An error says what happened and what helps: "Check your connection and try again." No codes, no blame.
+- A question before deleting names the thing: "Delete this plan?". The message says what else goes with it.
+- No emoji and no exclamation marks in the interface.
 
 ## Web
 
