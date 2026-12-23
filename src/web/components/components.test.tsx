@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { createThemeStore, ThemeProvider } from '../theme';
 import { mockDevice } from '../testing';
 
-import { AccentThemePicker, Button, Chip, ConfirmDialog, IconButton, Segmented, Switch, TextField } from '.';
+import { AccentThemePicker, Button, Chip, ConfirmDialog, IconButton, Segmented, Settings, Switch, TextField } from '.';
 
 // jsdom has <dialog>, but cannot open one.
 HTMLDialogElement.prototype.showModal = function () {
@@ -115,4 +115,31 @@ test('AccentThemePicker offers every theme and applies the one picked', async ()
   expect(screen.getAllByRole('radio')).toHaveLength(7);
   await userEvent.click(screen.getByRole('radio', { name: 'Hot Pink' }));
   expect(store.get().accentTheme).toBe('hotPink');
+});
+
+test('Settings has the order of the iPhone, and changes the look', async () => {
+  mockDevice('dark');
+  const store = createThemeStore({ storageKey: 'app.settings' });
+  const onSignOut = jest.fn();
+  const view = render(
+    <ThemeProvider store={store}>
+      <Settings
+        profile={<h2>Profile</h2>}
+        data={<h2>Your data</h2>}
+        account={{ email: 'ana@example.com', onSignIn: () => {}, onSignOut, onDelete: () => {}, busy: 'deleting' }}
+      >
+        <h2>Own card</h2>
+      </Settings>
+    </ThemeProvider>,
+  );
+  expect(screen.getAllByRole('heading').map((heading) => heading.textContent)).toEqual(['Profile', 'Look', 'Own card', 'Your data', 'Account']);
+  await userEvent.click(screen.getByRole('radio', { name: 'Light' }));
+  await userEvent.click(screen.getByRole('radio', { name: 'Tangerine' }));
+  expect(store.get()).toMatchObject({ preference: 'light', accentTheme: 'tangerine' });
+  expect(screen.getByRole('button', { name: 'Sign out' })).toHaveProperty('disabled', true);
+  expect(screen.queryByRole('button', { name: 'Sign in' })).toBeNull();
+
+  view.rerender(<ThemeProvider store={store}><Settings account={{ email: null, onSignIn: () => {} }} /></ThemeProvider>);
+  expect(screen.getByRole('button', { name: 'Sign in' })).toBeTruthy();
+  expect(screen.queryByText(/every oev app/)).toBeNull();
 });

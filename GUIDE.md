@@ -62,6 +62,8 @@ Import these from `oev-design-system/native`. On the web, see below.
 | `TextField` | Names, handles and other short text without autocorrect |
 | `ThemedInput` | Any other text box. You set its padding and height |
 | `SettingsCard` | A titled group with an icon, on settings and profile screens |
+| `Settings` | The whole settings screen. See [Settings](#settings) |
+| `confirmDeleteAccount` | Ask before an account goes, and with more than one app also how much of it |
 | `EmptyState` | A list or screen with nothing in it, with the action that fills it |
 | `StepHeader` | Header of a full-screen modal whose steps show and hide it |
 | `Confetti` | A happy moment. Change `burst` to play it. Silent with Reduce Motion |
@@ -83,7 +85,7 @@ Icons are SF Symbols by name, such as `checkmark`.
 - **A detail screen** starts with the picture, the title and one muted line, all centered, then one card per subject. Deleting comes last.
 - **Adding and editing** open as a modal, one column, with the save button at the end. Ask with `confirmDiscard` before unsaved work is lost.
 - **Several steps**, such as onboarding, use a full-screen modal with `StepHeader`: one question per step, the main button at the bottom and a `quiet` Skip below it.
-- **Settings** is a stack of `SettingsCard`s. One of them holds `AccentThemePicker` and a `Segmented` for Dark, Light and System.
+- **Settings** is the `Settings` component. See [Settings](#settings).
 - **Navigation** gets its colors from the theme too: `background` for the header and the screens, `text` for titles, `accentText` for back buttons. The header has no shadow.
 
 ### On the web
@@ -93,6 +95,39 @@ Icons are SF Symbols by name, such as `checkmark`.
 - The page starts with a 28px title on the left and its actions on the right, wrapping below on a phone.
 - Cards that are alike sit in a grid that fills the width: `repeat(auto-fill, minmax(min(300px, 100%), 1fr))`.
 - Web cards have a 1px `line` border. `Card` draws it.
+
+### Settings
+
+The same in every app, on the iPhone and on the web. `Settings` keeps the order, the names and the look; the app fills it:
+
+| Part | What goes in |
+|---|---|
+| `profile` | A card titled "Profile": picture, name, username |
+| Look | Built in: the seven themes, and Dark, Light or System. Never build another theme setting |
+| `children` | The cards that only this app has, the most used first, then "Reminders" |
+| `data` | A card titled "Your data": export, backup, checks |
+| `account` | Built in: email, sign in or out, delete account. Its `children` are for lines such as "Last synced 5 minutes ago" |
+| `version` | The app's name and version |
+
+```tsx
+<Settings
+  profile={<ProfileCard />}
+  data={<DataCard />}
+  account={{ email, onSignIn, onSignOut, onDelete }}
+  version="oevFits 0.5.0"
+>
+  <TodayCard />
+  <RemindersCard />
+</Settings>
+```
+
+On the iPhone it is the whole screen, with its own `Screen`. On the web it goes below the page's title. A control that saves right away has no Save button.
+
+Three kinds of settings, by where they are kept:
+
+- **Of the person**, the same in every app: the theme, and dark, light or system. They are in `shared.settings` of oevDB. Something new belongs there only when it means the same in every app.
+- **Of the app**, on every device of the person: such as how many outfits a day. They are in the app's own schema.
+- **Of the device**: such as reminders, which each iPhone has to allow. They stay on it. Say so in the title: "Reminders on this iPhone".
 
 ### Every screen has four states
 
@@ -121,6 +156,7 @@ The rules above hold here too. Colors and scales are CSS variables: `--oev-accen
 | `TextField` | Shows its own `label`, `note` and `error` |
 | `Switch` | A whole row: label, note and switch |
 | `Card` | In place of `SettingsCard`. Title, icon and `action` are optional |
+| `Settings` | The same props. `profile`, `data` and the app's own are `Card`s. Below the page's title |
 | `Avatar` | A picture, or a first letter on a color. Pass an id that never changes as `seed` |
 | `ConfirmDialog` | In place of `confirmDiscard`. Name the action on the button, and set `destructive` when it cannot be undone |
 | `Loading` | One line with a spinner. When loading fails, show an `EmptyState` with a retry action |

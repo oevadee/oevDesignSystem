@@ -146,6 +146,11 @@ button.oev-chip, .oev-segment { cursor: pointer; }
 }
 .oev-card-action { margin-left: auto; }
 
+/* Settings */
+.oev-settings { display: flex; flex-direction: column; gap: var(--oev-spacing-md); min-width: 0; }
+.oev-settings-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.oev-settings-version { text-align: center; }
+
 /* Avatar */
 .oev-avatar { flex: none; display: inline-grid; place-items: center; border-radius: 50%; object-fit: cover; font-weight: 700; line-height: 1; }
 
