@@ -21,7 +21,7 @@ There is no plain `oev-design-system` import, so a web app cannot load React Nat
 It is installed straight from GitHub by version tag. There is no build step: apps compile the TypeScript source.
 
 ```bash
-pnpm add github:oevadee/oevDesignSystem#v0.2.1
+pnpm add github:oevadee/oevDesignSystem#v0.3.0
 ```
 
 ### On the iPhone
