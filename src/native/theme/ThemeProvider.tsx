@@ -9,7 +9,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { Appearance, useColorScheme } from 'react-native';
+import { AppState, Appearance, useColorScheme } from 'react-native';
 
 import {
   paletteFor,
@@ -19,6 +19,7 @@ import {
   type ColorScheme,
   type ThemeChoice,
   type ThemePreference,
+  type ThemeStorage,
 } from '../../tokens';
 
 export type Theme = {
@@ -33,17 +34,6 @@ export type Theme = {
 
 const ThemeContext = createContext<Theme | null>(null);
 
-/**
- * Where an app keeps the choice. The library stores nothing itself, so each app keeps its own keys.
- * Pass one object made outside the component, not a new one on each render.
- */
-export type ThemeStorage = {
-  /** Synchronous, so the first frame has the right colours. Missing or unknown values get the default. */
-  read: () => { preference?: unknown; accentTheme?: unknown } | null;
-  /** Gets only what changed. */
-  write: (change: Partial<ThemeChoice>) => void;
-};
-
 export type ThemeProviderProps = {
   children: ReactNode;
   /** Leave out to start on the defaults and forget the choice at the next start. */
@@ -52,6 +42,23 @@ export type ThemeProviderProps = {
 
 export function ThemeProvider({ children, storage }: ThemeProviderProps) {
   const [{ preference, accentTheme }, setChoice] = useState(() => parseThemeChoice(storage?.read()));
+
+  // A change that came from another app or device.
+  useEffect(() => {
+    if (!storage?.subscribe) return;
+    const stop = storage.subscribe((change) => setChoice((choice) => ({ ...choice, ...change })));
+    // One may have come between the first render and now.
+    const now = parseThemeChoice(storage.read());
+    setChoice((choice) => (choice.preference === now.preference && choice.accentTheme === now.accentTheme ? choice : now));
+    return stop;
+  }, [storage]);
+
+  useEffect(() => {
+    if (!storage?.refresh) return;
+    const { refresh } = storage;
+    const appState = AppState.addEventListener('change', (next) => void (next === 'active' && refresh()));
+    return () => appState.remove();
+  }, [storage]);
 
   // While we force a scheme, this hook reports the forced one and not the iPhone's, so it only
   // counts in 'system' mode. After a reset to 'auto' it may be stale for a moment; the native

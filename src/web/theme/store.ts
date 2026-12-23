@@ -1,10 +1,14 @@
 import {
+  createThemeSync,
+  knownThemeChoice,
   paletteFor,
   parseThemeChoice,
   type AccentTheme,
   type Colors,
   type ColorScheme,
+  type SettingsCall,
   type ThemeChoice,
+  type ThemeStorage,
 } from '../../tokens';
 
 import { colorVariables } from './variables';
@@ -20,6 +24,8 @@ export type ThemeStoreOptions = {
   backgroundKey?: string;
   /** CSS variables of the app's own that follow the theme, set together with the library's. */
   variables?: (theme: AccentTheme, scheme: ColorScheme) => Record<`--${string}`, string>;
+  /** Calls oevDB. With it the theme belongs to the account, once `setUser` says whose. */
+  call?: SettingsCall;
 };
 
 export type ThemeState = ThemeChoice & {
@@ -33,6 +39,8 @@ export type ThemeStore = {
   apply: () => void;
   /** Changes, saves and paints. */
   set: (change: Partial<ThemeChoice>) => void;
+  /** Who is signed in, or null. Call it at the start and on every change. Does nothing without `call`. */
+  setUser: (userId: string | null) => void;
   get: () => ThemeState;
   subscribe: (listener: () => void) => () => void;
 };
@@ -43,6 +51,7 @@ export const serverThemeState: ThemeState = stateOf(parseThemeChoice(null), fals
 const serverStore: ThemeStore = {
   apply: () => {},
   set: () => {},
+  setUser: () => {},
   get: () => serverThemeState,
   subscribe: () => () => {},
 };
@@ -61,20 +70,41 @@ export function createThemeStore({
   storageKey,
   backgroundKey = `${storageKey}-background`,
   variables,
+  call,
 }: ThemeStoreOptions): ThemeStore {
   if (typeof window === 'undefined') return serverStore;
 
   const system = window.matchMedia('(prefers-color-scheme: light)');
   const listeners = new Set<() => void>();
-  let state = resolve(read());
-
-  function read(): ThemeChoice {
-    try {
-      return parseThemeChoice(JSON.parse(localStorage.getItem(storageKey) ?? 'null'));
-    } catch {
-      return parseThemeChoice(null); // Unreadable: the default theme.
-    }
-  }
+  const local: ThemeStorage = {
+    read: () => {
+      try {
+        return JSON.parse(localStorage.getItem(storageKey) ?? 'null');
+      } catch {
+        return null; // Unreadable: the default theme.
+      }
+    },
+    // Only what was chosen, so that a default never counts as a choice.
+    write: (change) => save(storageKey, JSON.stringify({ ...knownThemeChoice(local.read()), ...change })),
+  };
+  const pendingKey = `${storageKey}-pending`;
+  const sync =
+    call &&
+    createThemeSync({
+      local,
+      pending: {
+        read: () => {
+          try {
+            return localStorage.getItem(pendingKey);
+          } catch {
+            return null;
+          }
+        },
+        write: (text) => save(pendingKey, text),
+      },
+      call,
+    });
+  let state = resolve(parseThemeChoice(local.read()));
 
   function resolve(choice: ThemeChoice): ThemeState {
     return stateOf(choice, system.matches);
@@ -108,17 +138,21 @@ export function createThemeStore({
   system.addEventListener('change', () => change(state));
   // Changed in another tab. The key is null when that tab cleared everything.
   window.addEventListener('storage', (event) => {
-    if (event.key === storageKey || event.key === null) change(read());
+    if (event.key === storageKey || event.key === null) change(parseThemeChoice(local.read()));
   });
+  if (sync) {
+    sync.subscribe((next) => change({ ...state, ...next }));
+    document.addEventListener('visibilitychange', () => void (document.visibilityState === 'visible' && sync.refresh()));
+  }
 
   return {
     apply,
     get: () => state,
     set: (next) => {
-      const { preference, accentTheme } = { ...state, ...next };
-      save(storageKey, JSON.stringify({ preference, accentTheme }));
-      change({ preference, accentTheme });
+      (sync ?? local).write(next);
+      change({ ...state, ...next });
     },
+    setUser: (userId) => sync?.setUser(userId),
     subscribe: (listener) => {
       listeners.add(listener);
       return () => void listeners.delete(listener);

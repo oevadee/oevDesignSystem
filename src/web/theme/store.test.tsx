@@ -1,7 +1,7 @@
-import { act, renderHook } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 
-import { paletteFor } from '../../tokens';
+import { paletteFor, type SettingsCall } from '../../tokens';
 import { changeDevice, mockDevice } from '../testing';
 
 import { createThemeStore } from './store';
@@ -62,4 +62,32 @@ test('a component follows a change, also one from another tab', () => {
   localStorage.setItem(KEY, JSON.stringify({ preference: 'light', accentTheme: 'cobalt' }));
   act(() => void window.dispatchEvent(new StorageEvent('storage', { key: KEY })));
   expect(result.current.colors).toBe(paletteFor('cobalt', 'light'));
+});
+
+test('saves only what was chosen, so that a default never counts as a choice', () => {
+  createThemeStore({ storageKey: KEY }).set({ accentTheme: 'cobalt' });
+  expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual({ accentTheme: 'cobalt' });
+});
+
+test('with an account, the theme of another app is painted, and a choice here is sent', async () => {
+  let account = { accentTheme: 'hotPink', preference: 'light' };
+  const call = jest.fn<Promise<unknown>, Parameters<SettingsCall>>(async (_, args) => {
+    if (args.p_accent_theme) account = { ...account, accentTheme: String(args.p_accent_theme) };
+    return account;
+  });
+  const store = createThemeStore({ storageKey: KEY, call });
+  store.apply();
+  expect(call).not.toHaveBeenCalled(); // Nobody is signed in yet.
+
+  store.setUser('ana');
+  await waitFor(() => expect(variable('--oev-background')).toBe(paletteFor('hotPink', 'light').background));
+  expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual(account); // The next start has it at once.
+
+  store.set({ accentTheme: 'cobalt' });
+  await waitFor(() => expect(account.accentTheme).toBe('cobalt'));
+  await waitFor(() => expect(localStorage.getItem(`${KEY}-pending`)).toBe('null'));
+
+  account = { accentTheme: 'sunshine', preference: 'dark' };
+  document.dispatchEvent(new Event('visibilitychange')); // Back from another tab or app.
+  await waitFor(() => expect(store.get()).toMatchObject(account));
 });
