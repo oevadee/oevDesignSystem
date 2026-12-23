@@ -5,11 +5,12 @@ The design system of the oev apps: seven color themes in dark and light, a type 
 - Building an app with it: read [GUIDE.md](GUIDE.md).
 - Changing the library itself: read [AGENTS.md](AGENTS.md).
 
-One package, three imports. An app only gets what it imports:
+One package, four imports. An app only gets what it imports:
 
 | Import | For | Needs |
 |---|---|---|
 | `oev-design-system/native` | iPhone apps | React Native and a few Expo packages |
+| `oev-design-system/app-icon` | An iPhone app whose icon follows the theme | `expo-alternate-app-icons` |
 | `oev-design-system/web` | Web apps | React |
 | `oev-design-system/tokens` | Anything | Nothing |
 
@@ -123,6 +124,62 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 ```
 
 `suppressHydrationWarning` is needed because the script changes `<html>` before React starts. It covers only that element.
+
+## One theme for every app
+
+With an account, somebody who picks Hot Pink in one app gets it in every oev app, on the iPhone and on the web. The theme is in [oevDB](https://github.com/oevadee/oevDB). Each app has `my_settings` and `save_settings` in its schema there, and passes a function that calls them:
+
+```ts
+import type { SettingsCall } from 'oev-design-system/tokens';
+
+const call: SettingsCall = async (name, args) => {
+  const { data, error } = await client.rpc(name, args);
+  if (error) throw error;
+  return data;
+};
+```
+
+On the iPhone, `createThemeSync` goes around the storage that the app has already:
+
+```ts
+import { createThemeSync } from 'oev-design-system/native';
+
+export const themeSync = createThemeSync({
+  local: storage,
+  pending: { read: () => Storage.getItemSync('theme.pending'), write: (text) => Storage.setItemSync('theme.pending', text) },
+  call,
+});
+
+<ThemeProvider storage={themeSync}>{children}</ThemeProvider>
+```
+
+`read` of the local storage must give null for what was never chosen. A default that it fills in counts as a choice, and could go to the other apps.
+
+On the web, pass it to the store: `createThemeStore({ storageKey: 'my-app.theme', call })`.
+
+In both, say who is signed in, or nothing is shared:
+
+```ts
+client.auth.onAuthStateChange((_, session) => themeSync.setUser(session?.user.id ?? null));
+```
+
+What it does:
+
+- Each device shows its own copy at once, also without a connection. It looks for a newer one when somebody signs in or comes back to the app, so an app that is open next to another one changes when it is next opened.
+- The newest choice wins, the theme and dark or light each on its own. One made offline goes later.
+- The first app that signs in passes on its theme. After that the account decides.
+- An app that does not know a new theme yet keeps its own.
+
+### The app icon
+
+An iPhone app can have an icon for each theme:
+
+1. `pnpm expo install expo-alternate-app-icons`.
+2. Add an icon per theme to `app.json`. The names are those of `appIconFor`: `HotPink`, `ElectricLime`, `CyberAqua`, `Tangerine`, `Cobalt` and `Sunshine`. Ultraviolet is the app's own icon. oevFits has an example, and a test that compares the names.
+3. Put `<AppIcon />` from `oev-design-system/app-icon` inside `ThemeProvider`.
+4. Build the app again. An update of the JavaScript alone does not bring new icons.
+
+iOS lets an app change only its own icon, while it is open, and shows an alert each time. So after a new theme, the icon of each other app changes the next time that app is opened.
 
 ## Tell Claude about it
 

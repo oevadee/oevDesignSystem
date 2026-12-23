@@ -39,4 +39,5 @@ test('the native entry never reaches the web half', () => {
   const { files, packages } = reachable('native/index.ts');
   expect(packages).toContain('react-native');
   expect([...files].filter((file) => file.startsWith('web/'))).toEqual([]);
+  expect(packages).not.toContain('expo-alternate-app-icons'); // Only in `app-icon`, so an app without icons still builds.
 });
