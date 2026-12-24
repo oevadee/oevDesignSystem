@@ -25,9 +25,9 @@ export function SettingsCard({ title, icon, children }: { title: string; icon: s
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.lg, padding: spacing.md, gap: spacing.md },
+  card: { borderRadius: radius.lg, borderCurve: 'continuous', padding: spacing.md, gap: spacing.md },
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm + 4 },
-  badge: { width: 34, height: 34, borderRadius: radius.md - 2, alignItems: 'center', justifyContent: 'center' },
+  badge: { width: 34, height: 34, borderRadius: radius.md - 2, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center' },
   icon: { width: 19, height: 19 },
   title: { flex: 1, fontSize: 18, fontWeight: '700' },
 });

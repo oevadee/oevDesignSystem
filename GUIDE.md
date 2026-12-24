@@ -7,7 +7,8 @@ Read this before you build or change a screen in an app that uses `oev-design-sy
 A calm, dark app with one loud color. Every oev app should look like the same person made it.
 
 - **Color comes from the theme.** The background, the cards and even the gray text carry a little of the theme's hue. On top of that there is one accent, used sparingly: the main button, what is selected, today's progress. A screen with accent everywhere has none.
-- **Flat and round.** Depth comes from `surface` on `background`, not from shadows or gradients. Only a button that floats over the content has a shadow. Corners are generous, and the biggest action is a full pill.
+- **Flat and round.** Depth comes from `surface` on `background`, not from shadows or gradients. Corners are generous, and every button is a full pill.
+- **Glass floats, cards do not.** On the iPhone the header, the tab bar and a button over a picture or a list are Liquid Glass. The content below them is never glass.
 - **The content is the hero.** A photo, a number or today's plan is the largest thing on the screen. Controls stay quiet around it.
 - **Two or three text sizes per screen.** One bold title, headings on cards, small muted captions for the rest. Weight and `textMuted` make the order clear, not more sizes.
 - **Little motion.** Presses fade, and the main button gives a light tap. `Confetti` is for rare, earned moments. Reduce Motion always wins.
@@ -44,7 +45,7 @@ Over a live camera or a photo, use the neutral `palettes[scheme]`, so that a tin
 ## Scales
 
 - `spacing`: `xs` 4, `sm` 8, `md` 16, `lg` 24, `xl` 32, `xxl` 48. Screens have `md` around the content.
-- `radius`: `sm` 8, `md` 12 for buttons and inputs, `lg` 20 for cards, `xl` 28 for big picture cards, `full` for pills.
+- `radius`: `sm` 8, `md` 12 for inputs, `lg` 20 for cards, `xl` 28 for big picture cards, `full` for buttons and pills. On the iPhone a corner that is not `full` also gets `borderCurve: 'continuous'`, the smooth corner of iOS.
 - `type`: `title` 28, `heading` 20, `body` 17, `caption` 13. System font.
 
 ## Components

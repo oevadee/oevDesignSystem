@@ -15,7 +15,7 @@ export type ButtonProps = {
   variant?: ButtonVariant;
   /** An SF Symbol before the label, such as 'checkmark'. */
   icon?: string;
-  /** A tall, round pill for the one main action of a screen. */
+  /** Taller, for the one main action of a screen. */
   large?: boolean;
   loading?: boolean;
   disabled?: boolean;
@@ -110,12 +110,12 @@ const styles = StyleSheet.create({
     minWidth: minTouch,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
-    borderRadius: radius.md,
+    borderRadius: radius.full,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  large: { minHeight: 60, paddingHorizontal: spacing.lg, borderRadius: radius.full },
+  large: { minHeight: 60, paddingHorizontal: spacing.lg },
   content: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
   label: { fontWeight: '600', textAlign: 'center', flexShrink: 1 },
   largeLabel: { fontSize: 18, fontWeight: '800' },

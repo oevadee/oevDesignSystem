@@ -22,5 +22,5 @@ export function ThemedInput({ style, ...props }: ThemedInputProps) {
 }
 
 const styles = StyleSheet.create({
-  input: { borderRadius: radius.md, fontSize: type.body.fontSize },
+  input: { borderRadius: radius.md, borderCurve: 'continuous', fontSize: type.body.fontSize },
 });
