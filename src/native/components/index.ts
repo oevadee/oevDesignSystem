@@ -1,6 +1,7 @@
 export { Button, type ButtonProps, type ButtonVariant } from './Button';
 export { Chip, type ChipProps } from './Chip';
 export { Confetti } from './Confetti';
+export { Glass, type GlassProps } from './Glass';
 export { IconButton, type IconButtonProps } from './IconButton';
 export { EmptyState, type EmptyStateProps } from './EmptyState';
 export { Screen, type ScreenProps } from './Screen';

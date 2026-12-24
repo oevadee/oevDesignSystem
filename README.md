@@ -29,7 +29,7 @@ pnpm add github:oevadee/oevDesignSystem#v0.4.0
 The app needs iOS 27: `deploymentTarget` `27.0` in `app.json`, and a build made with Xcode 27.
 
 ```bash
-pnpm expo install expo-haptics expo-image expo-system-ui react-native-safe-area-context
+pnpm expo install expo-glass-effect expo-haptics expo-image expo-system-ui react-native-safe-area-context
 ```
 
 Jest skips `node_modules`, so let it compile this package. In the app's `jest` config, with the hoisted `node_modules` layout:

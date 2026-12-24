@@ -4,6 +4,7 @@ import { ActivityIndicator, Pressable, StyleSheet, View, type StyleProp, type Vi
 
 import { minTouch, radius, spacing, useTheme } from '../theme';
 
+import { Glass } from './Glass';
 import { Text } from './Text';
 
 /** `soft` is a tinted fill in the theme colour, for a second action that should still stand out. */
@@ -17,6 +18,8 @@ export type ButtonProps = {
   icon?: string;
   /** Taller, for the one main action of a screen. */
   large?: boolean;
+  /** Glass, for a button that lies over a picture or a list. `primary` tints the glass. */
+  floating?: boolean;
   loading?: boolean;
   disabled?: boolean;
   /** Only when `label` alone is unclear out of context. */
@@ -40,6 +43,7 @@ export function Button({
   variant = 'primary',
   icon,
   large = false,
+  floating = false,
   loading = false,
   disabled = false,
   accessibilityLabel = label,
@@ -67,7 +71,9 @@ export function Button({
     onPress();
   };
 
-  return (
+  // iOS stops drawing glass that is faded, so a disabled button has none, and a press fades only what is on it.
+  const glass = floating && !disabled;
+  const button = (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
@@ -79,8 +85,8 @@ export function Button({
       style={({ pressed }) => [
         styles.button,
         large && styles.large,
-        { backgroundColor, borderColor, opacity: disabled ? 0.4 : pressed ? 0.7 : 1 },
-        style,
+        glass ? [styles.onGlass, pressed && styles.pressed] : { backgroundColor, borderColor, opacity: disabled ? 0.4 : pressed ? 0.7 : 1 },
+        glass ? null : style,
       ]}
     >
       <View style={[styles.content, loading && styles.hidden]}>
@@ -102,6 +108,12 @@ export function Button({
       ) : null}
     </Pressable>
   );
+  if (!glass) return button;
+  return (
+    <Glass interactive accent={variant === 'primary'} style={[styles.glass, style]}>
+      {button}
+    </Glass>
+  );
 }
 
 const styles = StyleSheet.create({
@@ -116,6 +128,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   large: { minHeight: 60, paddingHorizontal: spacing.lg },
+  onGlass: { flexGrow: 1, borderColor: 'transparent' },
+  pressed: { opacity: 0.7 },
+  glass: { borderRadius: radius.full },
   content: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
   label: { fontWeight: '600', textAlign: 'center', flexShrink: 1 },
   largeLabel: { fontSize: 18, fontWeight: '800' },
