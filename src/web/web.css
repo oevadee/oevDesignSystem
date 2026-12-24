@@ -144,7 +144,7 @@ button.oev-chip, .oev-segment { cursor: pointer; }
   flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px;
   background: var(--oev-accent-soft); color: var(--oev-accent-text);
 }
-.oev-card-action { margin-left: auto; }
+.oev-card-action { flex: none; margin-left: auto; }
 
 /* Settings */
 .oev-settings { display: flex; flex-direction: column; gap: var(--oev-spacing-md); min-width: 0; }
