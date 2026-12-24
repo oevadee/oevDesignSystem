@@ -5,12 +5,13 @@ The design system of the oev apps: seven color themes in dark and light, a type 
 - Building an app with it: read [GUIDE.md](GUIDE.md).
 - Changing the library itself: read [AGENTS.md](AGENTS.md).
 
-One package, four imports. An app only gets what it imports:
+One package, five imports. An app only gets what it imports:
 
 | Import | For | Needs |
 |---|---|---|
 | `oev-design-system/native` | iPhone apps | React Native and a few Expo packages |
 | `oev-design-system/app-icon` | An iPhone app whose icon follows the theme | `expo-alternate-app-icons` |
+| `oev-design-system/navigation` | The header and tab bar of an iPhone app | `expo-router` |
 | `oev-design-system/web` | Web apps | React |
 | `oev-design-system/tokens` | Anything | Nothing |
 
@@ -21,13 +22,15 @@ There is no plain `oev-design-system` import, so a web app cannot load React Nat
 It is installed straight from GitHub by version tag. There is no build step: apps compile the TypeScript source.
 
 ```bash
-pnpm add github:oevadee/oevDesignSystem#v0.4.0
+pnpm add github:oevadee/oevDesignSystem#v0.5.0
 ```
 
 ### On the iPhone
 
+The app needs iOS 27: `deploymentTarget` `27.0` in `app.json`, and a build made with Xcode 27.
+
 ```bash
-pnpm expo install expo-haptics expo-image expo-system-ui react-native-safe-area-context
+pnpm expo install expo-glass-effect expo-haptics expo-image expo-system-ui react-native-safe-area-context
 ```
 
 Jest skips `node_modules`, so let it compile this package. In the app's `jest` config, with the hoisted `node_modules` layout:
@@ -51,6 +54,30 @@ const storage: ThemeStorage = {
 };
 
 <ThemeProvider storage={storage}>{children}</ThemeProvider>
+```
+
+The header and the tab bar come from `oev-design-system/navigation`. In the root layout:
+
+```tsx
+import { Stack, ThemeProvider as NavigationThemeProvider } from 'expo-router';
+import { useHeaderOptions, useNavigationTheme } from 'oev-design-system/navigation';
+
+<NavigationThemeProvider value={useNavigationTheme()}>
+  <Stack screenOptions={useHeaderOptions()} />
+</NavigationThemeProvider>
+```
+
+And in the layout of the tabs:
+
+```tsx
+import { AppTabs } from 'oev-design-system/navigation';
+
+<AppTabs
+  tabs={[
+    { name: 'index', label: 'Today', icon: 'sun.max', selectedIcon: 'sun.max.fill' },
+    { name: 'friends', label: 'Friends', icon: 'person.2', selectedIcon: 'person.2.fill', hasNews: unseen > 0 },
+  ]}
+/>
 ```
 
 ### On the web

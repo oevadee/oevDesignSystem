@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useEffect, useMemo, useRef } from 'react';
+import { Animated, Easing, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { useTheme } from '../theme';
+
+import { useReduceMotion } from './accessibility';
 
 const PIECES = 36;
 const DURATION = 1600;
@@ -77,24 +79,6 @@ function Bit({ piece, width, height, color }: { piece: Piece; width: number; hei
       ]}
     />
   );
-}
-
-/** True while Reduce Motion is on in the iPhone's settings. */
-function useReduceMotion(): boolean {
-  const [reduce, setReduce] = useState(false);
-  useEffect(() => {
-    let active = true;
-    AccessibilityInfo.isReduceMotionEnabled().then(
-      (on) => active && setReduce(on),
-      () => {},
-    );
-    const listener = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduce);
-    return () => {
-      active = false;
-      listener.remove();
-    };
-  }, []);
-  return reduce;
 }
 
 const styles = StyleSheet.create({

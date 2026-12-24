@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'rea
 
 import { minTouch, radius, spacing, useTheme } from '../theme';
 
+import { Glass } from './Glass';
 import { Text } from './Text';
 
 export type IconButtonProps = {
@@ -16,6 +17,8 @@ export type IconButtonProps = {
   showLabel?: boolean;
   onPress: () => void;
   size?: number;
+  /** Glass, for a button that lies over a picture or a list. */
+  floating?: boolean;
   disabled?: boolean;
   danger?: boolean;
   accessibilityHint?: string;
@@ -31,6 +34,7 @@ export function IconButton({
   showLabel = false,
   onPress,
   size = 56,
+  floating = false,
   disabled = false,
   danger = false,
   accessibilityHint,
@@ -43,29 +47,38 @@ export function IconButton({
     Haptics.selectionAsync().catch(() => {});
     onPress();
   };
+  const side = Math.max(size, minTouch);
+  // iOS stops drawing glass that is faded, so a disabled button has none, and a press fades only what is on it.
+  const glass = floating && !disabled;
+  const button = (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityHint={accessibilityHint}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={press}
+      testID={testID}
+      style={({ pressed }) => [
+        styles.button,
+        { width: side, height: side },
+        glass
+          ? [styles.onGlass, pressed && styles.pressed]
+          : { backgroundColor: colors.surface, borderColor: colors.line, opacity: disabled ? 0.4 : pressed ? 0.7 : 1 },
+      ]}
+    >
+      <Image source={`sf:${icon}`} tintColor={tint} style={styles.icon} />
+    </Pressable>
+  );
   return (
     <View style={[styles.box, style]}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={label}
-        accessibilityHint={accessibilityHint}
-        accessibilityState={{ disabled }}
-        disabled={disabled}
-        onPress={press}
-        testID={testID}
-        style={({ pressed }) => [
-          styles.button,
-          {
-            width: Math.max(size, minTouch),
-            height: Math.max(size, minTouch),
-            backgroundColor: colors.surface,
-            borderColor: colors.line,
-            opacity: disabled ? 0.4 : pressed ? 0.7 : 1,
-          },
-        ]}
-      >
-        <Image source={`sf:${icon}`} tintColor={tint} style={styles.icon} />
-      </Pressable>
+      {glass ? (
+        <Glass interactive style={styles.glass}>
+          {button}
+        </Glass>
+      ) : (
+        button
+      )}
       {showLabel ? (
         <Text
           variant="caption"
@@ -91,6 +104,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  onGlass: { flexGrow: 1, borderColor: 'transparent' },
+  pressed: { opacity: 0.7 },
+  glass: { borderRadius: radius.full },
   icon: { width: 22, height: 22 },
   caption: { fontWeight: '600', fontSize: 11 },
 });

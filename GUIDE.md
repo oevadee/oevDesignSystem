@@ -7,7 +7,8 @@ Read this before you build or change a screen in an app that uses `oev-design-sy
 A calm, dark app with one loud color. Every oev app should look like the same person made it.
 
 - **Color comes from the theme.** The background, the cards and even the gray text carry a little of the theme's hue. On top of that there is one accent, used sparingly: the main button, what is selected, today's progress. A screen with accent everywhere has none.
-- **Flat and round.** Depth comes from `surface` on `background`, not from shadows or gradients. Only a button that floats over the content has a shadow. Corners are generous, and the biggest action is a full pill.
+- **Flat and round.** Depth comes from `surface` on `background`, not from shadows or gradients. Corners are generous, and every button is a full pill.
+- **Glass floats, cards do not.** On the iPhone the header, the tab bar and a button over a picture or a list are Liquid Glass. The content below them is never glass.
 - **The content is the hero.** A photo, a number or today's plan is the largest thing on the screen. Controls stay quiet around it.
 - **Two or three text sizes per screen.** One bold title, headings on cards, small muted captions for the rest. Weight and `textMuted` make the order clear, not more sizes.
 - **Little motion.** Presses fade, and the main button gives a light tap. `Confetti` is for rare, earned moments. Reduce Motion always wins.
@@ -34,7 +35,7 @@ A calm, dark app with one loud color. Every oev app should look like the same pe
 | `onAccent` | Text and icons on top of `accent` |
 | `accentText` | The accent as text, icons, outlines, and the filled part of a progress bar or ring, on a track in `line`. Some accents are too pale to see in light mode, so never use `accent` for these |
 | `accentSoft` | A tint behind an icon or a second action |
-| `glass` | A chip or button laid over a picture |
+| `glass` | A chip or button laid over a picture, on the web. On the iPhone use `Glass` |
 | `danger` | Errors and destructive actions |
 
 `Text` and `Button` already pick `accentText` when you ask them for `accent`.
@@ -44,7 +45,7 @@ Over a live camera or a photo, use the neutral `palettes[scheme]`, so that a tin
 ## Scales
 
 - `spacing`: `xs` 4, `sm` 8, `md` 16, `lg` 24, `xl` 32, `xxl` 48. Screens have `md` around the content.
-- `radius`: `sm` 8, `md` 12 for buttons and inputs, `lg` 20 for cards, `xl` 28 for big picture cards, `full` for pills.
+- `radius`: `sm` 8, `md` 12 for inputs, `lg` 20 for cards, `xl` 28 for big picture cards, `full` for buttons and pills. On the iPhone a corner that is not `full` also gets `borderCurve: 'continuous'`, the smooth corner of iOS.
 - `type`: `title` 28, `heading` 20, `body` 17, `caption` 13. System font.
 
 ## Components
@@ -53,10 +54,11 @@ Import these from `oev-design-system/native`. On the web, see below.
 
 | Component | When |
 |---|---|
-| `Screen` | The root of every screen. `scroll` for long content; add the `top` edge when there is no header |
+| `Screen` | The root of every screen. `scroll` for long content; for a list that fills the screen, see [Layouts](#on-the-iphone) |
 | `Text` | All text. `variant` sets the size, `color` the role |
-| `Button` | Actions with a label. `primary` for the main one, `soft` for a second that should stand out, `secondary` for others, `quiet` for text links, `danger` to delete. `large` is the tall pill for a screen's single main action |
-| `IconButton` | Round button with an SF Symbol, alone or in a row with `showLabel` |
+| `Button` | Actions with a label. `primary` for the main one, `soft` for a second that should stand out, `secondary` for others, `quiet` for text links, `danger` to delete. `large` is the taller one for a screen's single main action. `floating` makes it glass, over a picture or a list |
+| `IconButton` | Round button with an SF Symbol, alone or in a row with `showLabel`. `floating` makes it glass |
+| `Glass` | The surface of anything else that floats over a picture or a list, such as a label on a photo. Never for a card, and never glass on glass |
 | `Chip` | Filters and tags, with an optional `count` |
 | `Segmented` | Choose one of two to four short options |
 | `TextField` | Names, handles and other short text without autocorrect |
@@ -70,13 +72,21 @@ Import these from `oev-design-system/native`. On the web, see below.
 | `confirmDiscard` | Ask before unsaved work is lost |
 | `AccentThemePicker` | The row of seven theme dots, for settings or profile |
 
+From `oev-design-system/navigation`:
+
+| Part | When |
+|---|---|
+| `AppTabs` | The tab bar. Give it the tabs, it does the look |
+| `useHeaderOptions` | The `screenOptions` of every `Stack` |
+| `useNavigationTheme` | The theme of `expo-router`, around the root `Stack` |
+
 Icons are SF Symbols by name, such as `checkmark`.
 
 ## Layouts
 
 ### On the iPhone
 
-- **Tabs**: three to five native tabs, each one word with a filled SF Symbol when selected. The first is Today: what matters now, and the quickest way to act on it. Use `accentText` for the tint.
+- **Tabs**: three to five native tabs, each one word with a filled SF Symbol when selected. The first is Today: what matters now, and the quickest way to act on it. `AppTabs` draws them.
 - **A tab's screen**: `Screen scroll` with `gap: spacing.md`. The title comes first, on the left, with at most two `IconButton`s of size 44 on the right. Then what needs an answer, then the main content, then the history.
 - **Settings and profile** open from the top right. They are not tabs.
 - **Cards** hold everything that belongs together: `surface`, `radius.lg`, `spacing.md` inside, no border. `SettingsCard` does this with a title and an icon.
@@ -86,7 +96,8 @@ Icons are SF Symbols by name, such as `checkmark`.
 - **Adding and editing** open as a modal, one column, with the save button at the end. Ask with `confirmDiscard` before unsaved work is lost.
 - **Several steps**, such as onboarding, use a full-screen modal with `StepHeader`: one question per step, the main button at the bottom and a `quiet` Skip below it.
 - **Settings** is the `Settings` component. See [Settings](#settings).
-- **Navigation** gets its colors from the theme too: `background` for the header and the screens, `text` for titles, `accentText` for back buttons. The header has no shadow.
+- **The header** is glass, and the content scrolls under it. Never give it a background. Its buttons are `Stack.Toolbar.Button` of `expo-router` with an SF Symbol, so iOS puts them on glass. Titles and back buttons are in `text`; only the selected tab has the accent.
+- **A list that fills the screen** goes in `Screen` with `padded={false}` and `edges={[]}`, and has `contentInsetAdjustmentBehavior="automatic"`. It then runs under the header and the tab bar, and stops clear of them.
 
 ### On the web
 
