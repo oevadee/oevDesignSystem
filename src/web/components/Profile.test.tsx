@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import { Profile, ProfileForm, SignIn } from '.';
+import { Avatar, Profile, ProfileForm, SignIn } from '.';
 
 const ana = { id: 'ana-id', name: 'Ana', username: 'ana.k' };
 
@@ -66,4 +66,12 @@ test('SignIn signs in, creates an account and sends a link', async () => {
   expect(screen.getByRole('alert').textContent).toMatch(/No connection/);
   await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
   expect(onDone).toHaveBeenCalledTimes(1);
+});
+
+test('Avatar shows a person when there is no name', () => {
+  const view = render(<Avatar name="" seed="x" />);
+  expect(view.container.querySelector('svg')).toBeTruthy();
+  view.rerender(<Avatar name="@ana" seed="x" />);
+  expect(view.container.textContent).toBe('A');
+  expect(view.container.querySelector('svg')).toBeNull();
 });
