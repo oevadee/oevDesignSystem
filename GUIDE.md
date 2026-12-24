@@ -58,7 +58,7 @@ Import these from `oev-design-system/native`. On the web, see below.
 | `Text` | All text. `variant` sets the size, `color` the role |
 | `Button` | Actions with a label. `primary` for the main one, `soft` for a second that should stand out, `secondary` for others, `quiet` for text links, `danger` to delete. `large` is the taller one for a screen's single main action. `floating` makes it glass, over a picture or a list |
 | `IconButton` | Round button with an SF Symbol, alone or in a row with `showLabel`. `floating` makes it glass |
-| `Glass` | The surface of anything else that floats over a picture or a list, such as a label on a photo. Never for a card, and never glass on glass |
+| `Glass` | The surface of anything else that floats over a picture or a list, such as a label on a photo. Never for a card, and never glass on glass. Over a camera, which is always dark, give it `scheme="dark"` |
 | `Chip` | Filters and tags, with an optional `count` |
 | `Segmented` | Choose one of two to four short options |
 | `TextField` | Names, handles and other short text without autocorrect |
