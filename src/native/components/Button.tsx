@@ -57,6 +57,9 @@ export function Button({
     danger: colors.surface,
   }[variant];
 
+  // A line, because on a card their fill is the card's own colour.
+  const borderColor = variant === 'secondary' || variant === 'danger' ? colors.line : 'transparent';
+
   const press = () => {
     if (variant === 'primary') {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
@@ -76,7 +79,7 @@ export function Button({
       style={({ pressed }) => [
         styles.button,
         large && styles.large,
-        { backgroundColor, opacity: disabled ? 0.4 : pressed ? 0.7 : 1 },
+        { backgroundColor, borderColor, opacity: disabled ? 0.4 : pressed ? 0.7 : 1 },
         style,
       ]}
     >
@@ -108,6 +111,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     borderRadius: radius.md,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
