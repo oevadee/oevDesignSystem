@@ -1,11 +1,11 @@
-import { screen } from '@testing-library/react-native';
+import { screen, userEvent } from '@testing-library/react-native';
 import { Stack, ThemeProvider as NavigationThemeProvider } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
 import { Text } from 'react-native';
 
 import { paletteFor, ThemeProvider } from '../theme';
 
-import { AppTabs, useHeaderOptions, useNavigationTheme } from '.';
+import { AppTabs, TabStack, useHeaderOptions, useNavigationTheme } from '.';
 
 jest.mock('expo-system-ui', () => ({ setBackgroundColorAsync: async () => {} }));
 
@@ -42,4 +42,16 @@ test('the tabs and the header take the theme, and leave the background to iOS', 
   expect(options).not.toHaveProperty('headerTransparent');
   expect(theme.dark).toBe(true);
   expect(theme.colors).toMatchObject({ primary: colors.accentText, background: colors.background, text: colors.text });
+});
+
+test('every tab has its title and the profile in the header', async () => {
+  const onPress = jest.fn();
+  await renderRouter({
+    _layout: () => <ThemeProvider><TabStack title="Today" profile={{ onPress }} action={<Text>Activity</Text>} /></ThemeProvider>,
+    index: () => <Text>What matters now</Text>,
+  });
+  expect(screen.getByText('What matters now')).toBeOnTheScreen();
+  expect(screen.getByText('Activity')).toBeOnTheScreen();
+  await userEvent.press(screen.getByRole('button', { name: 'Profile' }));
+  expect(onPress).toHaveBeenCalledTimes(1);
 });

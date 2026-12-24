@@ -1,0 +1,38 @@
+import { Image } from 'expo-image';
+import { StyleSheet, View } from 'react-native';
+
+import { avatarLook } from '../../tokens';
+
+import { Text } from './Text';
+
+export type AvatarProps = {
+  /** Its first letter shows when there is no picture. */
+  name: string;
+  url?: string | null;
+  /** Names the picture on this iPhone, for a link that changes, so that it is loaded only once. */
+  cacheKey?: string;
+  /** Picks the colour behind the letter. An id that never changes; the name when left out. */
+  seed?: string;
+  size?: number;
+};
+
+/** A person's picture, or their first letter on a colour of their own. Decoration: write the name beside it. */
+export function Avatar({ name, url, cacheKey, seed = name, size = 36 }: AvatarProps) {
+  const shape = { width: size, height: size, borderRadius: size / 2 };
+  if (url) {
+    return <Image source={{ uri: url, cacheKey }} style={shape} contentFit="cover" transition={150} accessible={false} />;
+  }
+  const { letter, background, ink } = avatarLook(name, seed);
+  return (
+    <View accessibilityElementsHidden style={[shape, styles.letter, { backgroundColor: background }]}>
+      <Text allowFontScaling={false} style={[styles.bold, { color: ink, fontSize: size * 0.42, lineHeight: size * 0.55 }]}>
+        {letter}
+      </Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  letter: { alignItems: 'center', justifyContent: 'center' },
+  bold: { fontWeight: '700' },
+});

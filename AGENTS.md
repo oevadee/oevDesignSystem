@@ -1,9 +1,9 @@
 # oevDesignSystem
 
-Shared design system for the oev apps (oevFits, oevBody). Expo SDK 58, TypeScript, iPhone with iOS 27+.
+Shared design system for the oev apps (oevFits, oevBody, oevPets). Expo SDK 58, TypeScript, iPhone with iOS 27+.
 
 - [GUIDE.md](GUIDE.md) is what app builders read. Change it in the same pull request as the component it describes.
-- `src/tokens/` holds plain values and the theme sync, and is also used on the web. It must never import React Native or Expo.
+- `src/tokens/` holds plain values, the theme sync, and the rules and words that the forms of both halves share, and is also used on the web. It must never import React Native or Expo.
 - `src/native/` is the iPhone half. It never reaches `src/web/`.
 - `src/web/` is the React DOM half. It reaches only React and the tokens, and `src/web/boundaries.test.ts` checks that. Its look is in `web.css`, where every class starts with `oev-`. Keep names and props the same as on the iPhone where both have a component.
 - `src/web/` is also rendered on a server by Next.js. Never touch `window` or `document` while a file loads or a component renders. A file that uses hooks or context starts with `'use client'`, and no other file does: `src/web/server.test.tsx` checks both.
