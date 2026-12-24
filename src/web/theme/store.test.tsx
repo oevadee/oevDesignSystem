@@ -85,9 +85,13 @@ test('with an account, the theme of another app is painted, and a choice here is
 
   store.set({ accentTheme: 'cobalt' });
   await waitFor(() => expect(account.accentTheme).toBe('cobalt'));
-  await waitFor(() => expect(localStorage.getItem(`${KEY}-pending`)).toBe('null'));
+  await waitFor(() => expect(JSON.parse(localStorage.getItem(`${KEY}-pending`)!)).toEqual({ owner: 'ana' }));
 
   account = { accentTheme: 'sunshine', preference: 'dark' };
   document.dispatchEvent(new Event('visibilitychange')); // Back from another tab or app.
+  await waitFor(() => expect(store.get()).toMatchObject(account));
+
+  account = { accentTheme: 'tangerine', preference: 'light' };
+  window.dispatchEvent(new Event('online'));
   await waitFor(() => expect(store.get()).toMatchObject(account));
 });

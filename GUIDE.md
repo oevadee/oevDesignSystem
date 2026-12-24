@@ -61,10 +61,17 @@ Import these from `oev-design-system/native`. On the web, see below.
 | `Glass` | The surface of anything else that floats over a picture or a list, such as a label on a photo. Never for a card, and never glass on glass. Over a camera, which is always dark, give it `scheme="dark"` |
 | `Chip` | Filters and tags, with an optional `count` |
 | `Segmented` | Choose one of two to four short options |
-| `TextField` | Names, handles and other short text without autocorrect |
+| `TextField` | Names, handles and other short text without autocorrect. Give it a `label`, never only a placeholder. It shows its own `note` and `error` |
+| `Switch` | On or off, as a row in a card: label, note and switch |
 | `ThemedInput` | Any other text box. You set its padding and height |
 | `SettingsCard` | A titled group with an icon, on settings and profile screens |
 | `Settings` | The whole settings screen. See [Settings](#settings) |
+| `Profile` | The whole profile screen. See [Profile](#profile) |
+| `ProfileForm` | Name and username, in Settings and for somebody new |
+| `ProfileButton` | The way to the profile. `TabStack` places it |
+| `Avatar` | A picture, or a first letter on a color. Pass an id that never changes as `seed` |
+| `SignIn` | The whole sign-in screen. See [Signing in](#signing-in) |
+| `ErrorText` | What went wrong in a form, read out as it appears |
 | `confirmDeleteAccount` | Ask before an account goes, and with more than one app also how much of it |
 | `EmptyState` | A list or screen with nothing in it, with the action that fills it |
 | `StepHeader` | Header of a full-screen modal whose steps show and hide it |
@@ -77,6 +84,7 @@ From `oev-design-system/navigation`:
 | Part | When |
 |---|---|
 | `AppTabs` | The tab bar. Give it the tabs, it does the look |
+| `TabStack` | The `_layout` of every tab: a glass header with the title, and the profile at the top right |
 | `useHeaderOptions` | The `screenOptions` of every `Stack` |
 | `useNavigationTheme` | The theme of `expo-router`, around the root `Stack` |
 
@@ -87,16 +95,15 @@ Icons are SF Symbols by name, such as `checkmark`.
 ### On the iPhone
 
 - **Tabs**: three to five native tabs, each one word with a filled SF Symbol when selected. The first is Today: what matters now, and the quickest way to act on it. `AppTabs` draws them.
-- **A tab's screen**: `Screen scroll` with `gap: spacing.md`. The title comes first, on the left, with at most two `IconButton`s of size 44 on the right. Then what needs an answer, then the main content, then the history.
-- **Settings and profile** open from the top right. They are not tabs.
+- **A tab's screen**: `TabStack` puts the title in the glass header, with the profile on the right and at most one more button next to it. Below it `Screen scroll` with `gap: spacing.md`: first what needs an answer, then the main content, then the history. Never write the title in the content again.
+- **Profile and settings** are not tabs. The button at the top right of every tab opens the profile, and Settings is one step further. Neither is a modal, and there is no gear in the header.
 - **Cards** hold everything that belongs together: `surface`, `radius.lg`, `spacing.md` inside, no border. `SettingsCard` does this with a title and an icon.
 - **Tiles**, two in a row with `spacing.md` between them, suit a few equal things. Each has an icon on an `accentSoft` square, a name, one big value and a muted caption.
 - **Rows** in a card have the name in `body` and the details below in a muted `caption`, joined with ` · `. A hairline in `line` separates them. The whole row opens the item.
 - **A detail screen** starts with the picture, the title and one muted line, all centered, then one card per subject. Deleting comes last.
 - **Adding and editing** open as a modal, one column, with the save button at the end. Ask with `confirmDiscard` before unsaved work is lost.
 - **Several steps**, such as onboarding, use a full-screen modal with `StepHeader`: one question per step, the main button at the bottom and a `quiet` Skip below it.
-- **Settings** is the `Settings` component. See [Settings](#settings).
-- **The header** is glass, and the content scrolls under it. Never give it a background. Its buttons are `Stack.Toolbar.Button` of `expo-router` with an SF Symbol, so iOS puts them on glass. Titles and back buttons are in `text`; only the selected tab has the accent.
+- **The header** is glass, and the content scrolls under it. Never give it a background. Other buttons than the profile are `Stack.Toolbar.Button` of `expo-router` with an SF Symbol, so iOS puts them on glass. Titles and back buttons are in `text`; only the selected tab has the accent.
 - **A list that fills the screen** goes in `Screen` with `padded={false}` and `edges={[]}`, and has `contentInsetAdjustmentBehavior="automatic"`. It then runs under the header and the tab bar, and stops clear of them.
 
 ### On the web
@@ -107,13 +114,43 @@ Icons are SF Symbols by name, such as `checkmark`.
 - Cards that are alike sit in a grid that fills the width: `repeat(auto-fill, minmax(min(300px, 100%), 1fr))`.
 - Web cards have a 1px `line` border. `Card` draws it.
 
+- The profile and the settings are one page, "Profile and settings", opened from the person's `Avatar` in that bar. `Profile` comes first, `Settings` below it.
+
+### Profile
+
+The same in every app. `Profile` keeps the order and the look; the app says who it is and which three numbers say something about them:
+
+```tsx
+<Profile
+  person={person}
+  stats={[{ label: 'Pieces', value: 48 }, { label: 'Fits worn', value: 12 }, { label: 'Friends', value: null }]}
+  photo={{ onPick, onRemove, busy, problem }}
+  signInNote="Sign in to keep your wardrobe in your account."
+  onSignIn={openSignIn}
+  form={<ProfileForm onSave={save} />}
+  onOpenSettings={openSettings}
+/>
+```
+
+- `person` is null when signed out, and undefined when it was never loaded. A number that loads is null.
+- Without a username, `form` shows in place of the picture. The same `ProfileForm` is in Settings, to change them later.
+- `photo.onPick` gets `'camera'` or `'library'` on the iPhone, and the file on the web. Leave `photo` out while the app cannot keep a picture.
+- On the web there is no `onOpenSettings`, as the settings are below it.
+
+### Signing in
+
+One account opens every oev app, so every app has the same `SignIn`. The app makes the calls and answers with a code, such as `'wrong-password'`; the words are built in. For a reason that only one app has, answer `{ problem: 'In words.' }`.
+
+- It is the first screen of a new app, before any other question. An app that also works without an account passes `onSkip`, and shows "Sign in" on the profile and in Settings later.
+- A build that cannot reach accounts says so. It never hides the account without a word.
+
 ### Settings
 
 The same in every app, on the iPhone and on the web. `Settings` keeps the order, the names and the look; the app fills it:
 
 | Part | What goes in |
 |---|---|
-| `profile` | A card titled "Profile": picture, name, username |
+| `profile` | A card titled "Profile" with the `ProfileForm`, when signed in |
 | Look | Built in: the seven themes, and Dark, Light or System. Never build another theme setting |
 | `children` | The cards that only this app has, the most used first, then "Reminders" |
 | `data` | A card titled "Your data": export, backup, checks |
@@ -122,7 +159,7 @@ The same in every app, on the iPhone and on the web. `Settings` keeps the order,
 
 ```tsx
 <Settings
-  profile={<ProfileCard />}
+  profile={<SettingsCard title="Profile" icon="person"><ProfileForm {...profile} onSave={save} /></SettingsCard>}
   data={<DataCard />}
   account={{ email, onSignIn, onSignOut, onDelete }}
   version="oevFits 0.5.0"
@@ -131,6 +168,8 @@ The same in every app, on the iPhone and on the web. `Settings` keeps the order,
   <RemindersCard />
 </Settings>
 ```
+
+Card icons are outline symbols, such as `bell`, not `bell.fill`.
 
 On the iPhone it is the whole screen, with its own `Screen`. On the web it goes below the page's title. A control that saves right away has no Save button.
 
@@ -164,11 +203,11 @@ The rules above hold here too. Colors and scales are CSS variables: `--oev-accen
 | `Button` | Also `small`, and `type="submit"` for forms. For a link, use `<a className={buttonClass({ variant })}>` |
 | `IconButton` | 40px on a computer, never under 44px on a touch screen |
 | `Chip`, `Segmented`, `EmptyState`, `AccentThemePicker` | The same |
-| `TextField` | Shows its own `label`, `note` and `error` |
-| `Switch` | A whole row: label, note and switch |
+| `TextField`, `Switch`, `ProfileForm`, `Avatar` | The same |
+| `Profile` | Above `Settings` on one page. `photo.onPick` gets the file |
+| `SignIn` | Also `logo`, and `problem` for an old link in an email. No `onCancel` or `onSkip` |
 | `Card` | In place of `SettingsCard`. Title, icon and `action` are optional |
 | `Settings` | The same props. `profile`, `data` and the app's own are `Card`s. Below the page's title |
-| `Avatar` | A picture, or a first letter on a color. Pass an id that never changes as `seed` |
 | `ConfirmDialog` | In place of `confirmDiscard`. Name the action on the button, and set `destructive` when it cannot be undone |
 | `Loading` | One line with a spinner. When loading fails, show an `EmptyState` with a retry action |
 

@@ -154,6 +154,27 @@ button.oev-chip, .oev-segment { cursor: pointer; }
 /* Avatar */
 .oev-avatar { flex: none; display: inline-grid; place-items: center; border-radius: 50%; object-fit: cover; font-weight: 700; line-height: 1; }
 
+/* Profile */
+.oev-profile { align-items: center; gap: var(--oev-spacing-md); padding: var(--oev-spacing-lg); border-radius: var(--oev-radius-xl); text-align: center; }
+.oev-profile-ring { display: inline-flex; padding: 3px; border: 2px solid var(--oev-accent); border-radius: 50%; }
+.oev-profile-names { display: flex; flex-direction: column; gap: var(--oev-spacing-xs); max-width: 100%; overflow-wrap: anywhere; }
+.oev-stats { display: flex; gap: var(--oev-spacing-sm); width: 100%; margin: 0; }
+/* The number is on top, but its label comes first when read out. */
+.oev-stat {
+  flex: 1 1 0; min-width: 0; display: flex; flex-direction: column-reverse; align-items: center; gap: 2px;
+  padding: 12px var(--oev-spacing-xs); border-radius: var(--oev-radius-md); background: var(--oev-accent-soft);
+}
+.oev-stat-value { margin: 0; font-size: 22px; line-height: 1.3; font-weight: 800; color: var(--oev-accent-text); }
+.oev-profile-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--oev-spacing-sm); }
+
+/* Forms and sign-in */
+.oev-form { display: flex; flex-direction: column; gap: var(--oev-spacing-md); min-width: 0; }
+.oev-form p { margin: 0; }
+.oev-title { margin: 0; font-size: 28px; line-height: 1.2; font-weight: 700; color: var(--oev-text); }
+.oev-sign-in { display: flex; flex-direction: column; gap: var(--oev-spacing-lg); width: min(400px, 100%); margin: 0 auto; }
+.oev-sign-in-words { display: flex; flex-direction: column; align-items: center; gap: var(--oev-spacing-sm); text-align: center; }
+.oev-sign-in-note { text-align: center; }
+
 /* Dialog */
 .oev-dialog {
   width: min(420px, calc(100vw - 32px)); padding: 0; border: 1px solid var(--oev-line); border-radius: var(--oev-radius-lg);
