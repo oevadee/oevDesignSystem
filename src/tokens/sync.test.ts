@@ -77,7 +77,7 @@ test('a choice made without a connection goes later, also after a restart', asyn
   fits.sync.setUser('ana');
   await settle();
   expect(cloud.rows.accentTheme.value).toBe('cobalt');
-  expect(fits.disk.pending).toBe('null');
+  expect(JSON.parse(fits.disk.pending!)).toEqual({ owner: 'ana' }); // Nothing waits.
 });
 
 test('an older choice from offline loses to a newer one, but only for that setting', async () => {
@@ -170,6 +170,85 @@ test('a choice of one person does not go to the account of the next', async () =
   await settle();
   expect(ben.rows.accentTheme.value).toBe('cobalt');
   expect(fits.disk.theme).toEqual({ accentTheme: 'cobalt' });
+});
+
+test('changing dark or light does not make an older colour newer', async () => {
+  const cloud = account();
+  const [fits, pets] = [device(cloud.call), device(cloud.call)];
+  fits.sync.setUser('ana');
+  pets.sync.setUser('ana');
+  await settle();
+  cloud.online = false;
+  fits.sync.write({ accentTheme: 'cobalt' });
+  await settle();
+  jest.advanceTimersByTime(60_000);
+  cloud.online = true;
+  pets.sync.write({ accentTheme: 'sunshine' });
+  await settle();
+  jest.advanceTimersByTime(60_000);
+  fits.sync.write({ preference: 'light' });
+  await settle();
+  expect([cloud.rows.accentTheme.value, cloud.rows.preference.value]).toEqual(['sunshine', 'light']);
+  expect(fits.disk.theme).toEqual({ accentTheme: 'sunshine', preference: 'light' });
+});
+
+test('a choice that waited since an older version still goes', async () => {
+  const cloud = account();
+  const fits = device(cloud.call);
+  fits.disk.pending = JSON.stringify({ change: { accentTheme: 'cobalt' }, at: Date.now(), user: 'ana' });
+  fits.restart().sync.setUser('ana');
+  await settle();
+  expect(cloud.rows.accentTheme.value).toBe('cobalt');
+});
+
+test('says why it failed', async () => {
+  const onError = jest.fn();
+  const failure = new Error('no such function');
+  const sync = createThemeSync({
+    local: { read: () => null, write: () => {} },
+    pending: { read: () => null, write: () => {} },
+    call: async () => { throw failure; },
+    onError,
+  });
+  sync.setUser('ana');
+  await settle();
+  expect(onError).toHaveBeenCalledWith(failure);
+});
+
+test('the look that one person leaves behind is not saved for the next', async () => {
+  const [ana, ben] = [account(), account()];
+  let current = ana;
+  let fits = device((name, args) => current.call(name, args), { accentTheme: 'hotPink', preference: 'light' });
+  fits.sync.setUser('ana');
+  await settle();
+  expect(ana.rows.accentTheme.value).toBe('hotPink');
+  fits.sync.setUser(null);
+  fits = fits.restart();
+  current = ben;
+  fits.sync.setUser('ben');
+  await settle();
+  expect([ben.rows.accentTheme.value, ben.rows.preference.value]).toEqual([null, null]);
+
+  fits.sync.write({ accentTheme: 'cobalt' });
+  await settle();
+  expect([ben.rows.accentTheme.value, ben.rows.preference.value]).toEqual(['cobalt', null]);
+});
+
+test('a choice made signed out does not take along what still waited for somebody else', async () => {
+  const [ana, ben] = [account(), account()];
+  let current = ana;
+  const fits = device((name, args) => current.call(name, args));
+  fits.sync.setUser('ana');
+  await settle();
+  ana.online = false;
+  fits.sync.write({ accentTheme: 'hotPink' });
+  await settle();
+  fits.sync.setUser(null);
+  fits.sync.write({ preference: 'light' });
+  current = ben;
+  fits.sync.setUser('ben');
+  await settle();
+  expect([ben.rows.accentTheme.value, ben.rows.preference.value]).toEqual([null, 'light']);
 });
 
 test('an answer that comes after signing out is dropped', async () => {

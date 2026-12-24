@@ -26,6 +26,8 @@ export type ThemeStoreOptions = {
   variables?: (theme: AccentTheme, scheme: ColorScheme) => Record<`--${string}`, string>;
   /** Calls oevDB. With it the theme belongs to the account, once `setUser` says whose. */
   call?: SettingsCall;
+  /** For the log of the app, when the account did not answer. It is tried again by itself. */
+  onError?: (error: unknown) => void;
 };
 
 export type ThemeState = ThemeChoice & {
@@ -71,6 +73,7 @@ export function createThemeStore({
   backgroundKey = `${storageKey}-background`,
   variables,
   call,
+  onError,
 }: ThemeStoreOptions): ThemeStore {
   if (typeof window === 'undefined') return serverStore;
 
@@ -103,6 +106,7 @@ export function createThemeStore({
         write: (text) => save(pendingKey, text),
       },
       call,
+      onError,
     });
   let state = resolve(parseThemeChoice(local.read()));
 
@@ -143,6 +147,9 @@ export function createThemeStore({
   if (sync) {
     sync.subscribe((next) => change({ ...state, ...next }));
     document.addEventListener('visibilitychange', () => void (document.visibilityState === 'visible' && sync.refresh()));
+    // A window that was only behind another one was visible all along.
+    window.addEventListener('focus', () => void sync.refresh());
+    window.addEventListener('online', () => void sync.refresh());
   }
 
   return {

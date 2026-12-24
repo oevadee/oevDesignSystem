@@ -22,7 +22,7 @@ There is no plain `oev-design-system` import, so a web app cannot load React Nat
 It is installed straight from GitHub by version tag. There is no build step: apps compile the TypeScript source.
 
 ```bash
-pnpm add github:oevadee/oevDesignSystem#v0.5.1
+pnpm add github:oevadee/oevDesignSystem#v0.6.0
 ```
 
 ### On the iPhone
@@ -196,6 +196,8 @@ What it does:
 - The newest choice wins, the theme and dark or light each on its own. One made offline goes later.
 - The first app that signs in passes on its theme. After that the account decides.
 - An app that does not know a new theme yet keeps its own.
+- What one person leaves on a device is not saved for the next one who signs in.
+- A failed exchange is tried again when the app is opened, and on the web when the connection is back. Pass `onError` to log why it failed: a missing function looks like "nothing changed" otherwise.
 
 ### The app icon
 
