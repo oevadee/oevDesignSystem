@@ -10,7 +10,7 @@ export type Colors = {
   accent: string;
   /** Text and icons on an `accent` fill. */
   onAccent: string;
-  /** The accent hue as text, icons, tints and outlines on `background` or `surface`. */
+  /** The accent hue as text, icons, outlines and progress bars, on `background` or `surface`. */
   accentText: string;
   /** The accent at low strength: tinted chips, icon squares, the current tab. #RRGGBBAA. */
   accentSoft: string;

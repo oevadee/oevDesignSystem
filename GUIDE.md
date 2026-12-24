@@ -6,7 +6,7 @@ Read this before you build or change a screen in an app that uses `oev-design-sy
 
 A calm, dark app with one loud color. Every oev app should look like the same person made it.
 
-- **Color comes from the theme.** The background, the cards and even the gray text carry a little of the theme's hue. On top of that there is one accent, used sparingly: the main button, what is selected, a progress bar. A screen with accent everywhere has none.
+- **Color comes from the theme.** The background, the cards and even the gray text carry a little of the theme's hue. On top of that there is one accent, used sparingly: the main button, what is selected, today's progress. A screen with accent everywhere has none.
 - **Flat and round.** Depth comes from `surface` on `background`, not from shadows or gradients. Only a button that floats over the content has a shadow. Corners are generous, and the biggest action is a full pill.
 - **The content is the hero.** A photo, a number or today's plan is the largest thing on the screen. Controls stay quiet around it.
 - **Two or three text sizes per screen.** One bold title, headings on cards, small muted captions for the rest. Weight and `textMuted` make the order clear, not more sizes.
@@ -30,9 +30,9 @@ A calm, dark app with one loud color. Every oev app should look like the same pe
 | `surface` | Cards, sheets, inputs, chips that are not selected |
 | `text`, `textMuted` | Main text; captions and secondary text |
 | `line` | Dividers and borders |
-| `accent` | **Fills only**: primary button, selected chip or segment |
+| `accent` | **Fills only**: primary button, selected chip or segment. Not for progress, see `accentText` |
 | `onAccent` | Text and icons on top of `accent` |
-| `accentText` | The accent as text, icons or outlines. Some accents are too pale to read in light mode, so never use `accent` for these |
+| `accentText` | The accent as text, icons, outlines, and the filled part of a progress bar or ring, on a track in `line`. Some accents are too pale to see in light mode, so never use `accent` for these |
 | `accentSoft` | A tint behind an icon or a second action |
 | `glass` | A chip or button laid over a picture |
 | `danger` | Errors and destructive actions |
