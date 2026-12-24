@@ -69,7 +69,7 @@ Import these from `oev-design-system/native`. On the web, see below.
 | `Profile` | The whole profile screen. See [Profile](#profile) |
 | `ProfileForm` | Name and username, in Settings and for somebody new |
 | `ProfileButton` | The way to the profile. `TabStack` places it |
-| `Avatar` | A picture, or a first letter on a color. Pass an id that never changes as `seed` |
+| `Avatar` | A picture, a first letter on a color, or a person when there is no name. Pass an id that never changes as `seed` |
 | `SignIn` | The whole sign-in screen. See [Signing in](#signing-in) |
 | `ErrorText` | What went wrong in a form, read out as it appears |
 | `confirmDeleteAccount` | Ask before an account goes, and with more than one app also how much of it |

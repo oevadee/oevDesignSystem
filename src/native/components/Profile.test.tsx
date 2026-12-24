@@ -3,7 +3,7 @@ import { ActionSheetIOS } from 'react-native';
 
 import { ThemeProvider } from '../theme';
 
-import { Profile, ProfileButton, ProfileForm, Switch, Text, type ProfileProps } from '.';
+import { Avatar, Profile, ProfileButton, ProfileForm, Switch, Text, type ProfileProps } from '.';
 
 jest.mock('expo-system-ui', () => ({ setBackgroundColorAsync: async () => {} }));
 
@@ -72,6 +72,14 @@ test('the profile button says when something needs the person', async () => {
   expect(onPress).toHaveBeenCalledTimes(1);
   await view.rerender(<ProfileButton person={ana} attention="cloud sync needs you" onPress={onPress} />);
   expect(screen.getByRole('button', { name: 'Profile, cloud sync needs you' })).toBeTruthy();
+});
+
+test('somebody without a name or username has a person in place of a letter', async () => {
+  const view = await render(<Avatar name="" seed="x" />, { wrapper: ThemeProvider });
+  expect(JSON.stringify(view.toJSON())).toContain('person.fill');
+  await view.rerender(<Avatar name="@ana" seed="x" />);
+  expect(screen.getByText('A', { includeHiddenElements: true })).toBeTruthy();
+  expect(JSON.stringify(view.toJSON())).not.toContain('person.fill');
 });
 
 test('the form checks, cleans and saves the name and username', async () => {
