@@ -54,6 +54,11 @@ describe.each(themed)('%s %s theme', (id, scheme) => {
     expect(contrast(colors.accentText, over(colors.accentSoft, colors.surface))).toBeGreaterThanOrEqual(4.5);
   });
 
+  test('progress stands out from its track by at least 3:1', () => {
+    const colors = paletteFor(id, scheme);
+    expect(contrast(colors.accentText, colors.line)).toBeGreaterThanOrEqual(3);
+  });
+
   test('soft and glass have an alpha channel', () => {
     const colors = paletteFor(id, scheme);
     expect(colors.accentSoft).toMatch(/^#[0-9A-F]{8}$/i);
