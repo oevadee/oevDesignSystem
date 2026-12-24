@@ -1,4 +1,4 @@
-import { render, screen, userEvent } from '@testing-library/react-native';
+import { fireEvent, render, screen, userEvent } from '@testing-library/react-native';
 import { ActionSheetIOS } from 'react-native';
 
 import { ThemeProvider } from '../theme';
@@ -80,6 +80,16 @@ test('somebody without a name or username has a person in place of a letter', as
   await view.rerender(<Avatar name="@ana" seed="x" />);
   expect(screen.getByText('A', { includeHiddenElements: true })).toBeTruthy();
   expect(JSON.stringify(view.toJSON())).not.toContain('person.fill');
+});
+
+test('a picture that does not load makes way for the letter, and a new one is tried', async () => {
+  const view = await render(<Avatar name="Ana" url="https://example.com/old.jpg" />, { wrapper: ThemeProvider });
+  const picture = () => screen.queryByTestId('picture', { includeHiddenElements: true });
+  await fireEvent(picture()!, 'error', { nativeEvent: { error: 'gone' } });
+  expect(picture()).toBeNull();
+  expect(screen.getByText('A', { includeHiddenElements: true })).toBeTruthy();
+  await view.rerender(<Avatar name="Ana" url="https://example.com/new.jpg" />);
+  expect(picture()).toBeTruthy();
 });
 
 test('the form checks, cleans and saves the name and username', async () => {
