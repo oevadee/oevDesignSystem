@@ -7,6 +7,7 @@
   "exports": {
     "./native": "./src/native/index.ts",
     "./app-icon": "./src/native/appIcon/index.ts",
+    "./navigation": "./src/native/navigation/index.ts",
     "./tokens": "./src/tokens/index.ts",
     "./web": "./src/web/index.ts",
     "./web.css": "./src/web/web.css",

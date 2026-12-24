@@ -5,12 +5,13 @@ The design system of the oev apps: seven color themes in dark and light, a type 
 - Building an app with it: read [GUIDE.md](GUIDE.md).
 - Changing the library itself: read [AGENTS.md](AGENTS.md).
 
-One package, four imports. An app only gets what it imports:
+One package, five imports. An app only gets what it imports:
 
 | Import | For | Needs |
 |---|---|---|
 | `oev-design-system/native` | iPhone apps | React Native and a few Expo packages |
 | `oev-design-system/app-icon` | An iPhone app whose icon follows the theme | `expo-alternate-app-icons` |
+| `oev-design-system/navigation` | The header and tab bar of an iPhone app | `expo-router` |
 | `oev-design-system/web` | Web apps | React |
 | `oev-design-system/tokens` | Anything | Nothing |
 
@@ -53,6 +54,30 @@ const storage: ThemeStorage = {
 };
 
 <ThemeProvider storage={storage}>{children}</ThemeProvider>
+```
+
+The header and the tab bar come from `oev-design-system/navigation`. In the root layout:
+
+```tsx
+import { Stack, ThemeProvider as NavigationThemeProvider } from 'expo-router';
+import { useHeaderOptions, useNavigationTheme } from 'oev-design-system/navigation';
+
+<NavigationThemeProvider value={useNavigationTheme()}>
+  <Stack screenOptions={useHeaderOptions()} />
+</NavigationThemeProvider>
+```
+
+And in the layout of the tabs:
+
+```tsx
+import { AppTabs } from 'oev-design-system/navigation';
+
+<AppTabs
+  tabs={[
+    { name: 'index', label: 'Today', icon: 'sun.max', selectedIcon: 'sun.max.fill' },
+    { name: 'friends', label: 'Friends', icon: 'person.2', selectedIcon: 'person.2.fill', hasNews: unseen > 0 },
+  ]}
+/>
 ```
 
 ### On the web

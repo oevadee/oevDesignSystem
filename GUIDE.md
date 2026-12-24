@@ -54,7 +54,7 @@ Import these from `oev-design-system/native`. On the web, see below.
 
 | Component | When |
 |---|---|
-| `Screen` | The root of every screen. `scroll` for long content; add the `top` edge when there is no header |
+| `Screen` | The root of every screen. `scroll` for long content; for a list that fills the screen, see [Layouts](#on-the-iphone) |
 | `Text` | All text. `variant` sets the size, `color` the role |
 | `Button` | Actions with a label. `primary` for the main one, `soft` for a second that should stand out, `secondary` for others, `quiet` for text links, `danger` to delete. `large` is the taller one for a screen's single main action. `floating` makes it glass, over a picture or a list |
 | `IconButton` | Round button with an SF Symbol, alone or in a row with `showLabel`. `floating` makes it glass |
@@ -72,13 +72,21 @@ Import these from `oev-design-system/native`. On the web, see below.
 | `confirmDiscard` | Ask before unsaved work is lost |
 | `AccentThemePicker` | The row of seven theme dots, for settings or profile |
 
+From `oev-design-system/navigation`:
+
+| Part | When |
+|---|---|
+| `AppTabs` | The tab bar. Give it the tabs, it does the look |
+| `useHeaderOptions` | The `screenOptions` of every `Stack` |
+| `useNavigationTheme` | The theme of `expo-router`, around the root `Stack` |
+
 Icons are SF Symbols by name, such as `checkmark`.
 
 ## Layouts
 
 ### On the iPhone
 
-- **Tabs**: three to five native tabs, each one word with a filled SF Symbol when selected. The first is Today: what matters now, and the quickest way to act on it. Use `accentText` for the tint.
+- **Tabs**: three to five native tabs, each one word with a filled SF Symbol when selected. The first is Today: what matters now, and the quickest way to act on it. `AppTabs` draws them.
 - **A tab's screen**: `Screen scroll` with `gap: spacing.md`. The title comes first, on the left, with at most two `IconButton`s of size 44 on the right. Then what needs an answer, then the main content, then the history.
 - **Settings and profile** open from the top right. They are not tabs.
 - **Cards** hold everything that belongs together: `surface`, `radius.lg`, `spacing.md` inside, no border. `SettingsCard` does this with a title and an icon.
@@ -88,7 +96,8 @@ Icons are SF Symbols by name, such as `checkmark`.
 - **Adding and editing** open as a modal, one column, with the save button at the end. Ask with `confirmDiscard` before unsaved work is lost.
 - **Several steps**, such as onboarding, use a full-screen modal with `StepHeader`: one question per step, the main button at the bottom and a `quiet` Skip below it.
 - **Settings** is the `Settings` component. See [Settings](#settings).
-- **Navigation** gets its colors from the theme too: `background` for the header and the screens, `text` for titles, `accentText` for back buttons. The header has no shadow.
+- **The header** is glass, and the content scrolls under it. Never give it a background. Its buttons are `Stack.Toolbar.Button` of `expo-router` with an SF Symbol, so iOS puts them on glass. Titles and back buttons are in `text`; only the selected tab has the accent.
+- **A list that fills the screen** goes in `Screen` with `padded={false}` and `edges={[]}`, and has `contentInsetAdjustmentBehavior="automatic"`. It then runs under the header and the tab bar, and stops clear of them.
 
 ### On the web
 

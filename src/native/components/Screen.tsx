@@ -1,6 +1,6 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useContext, useEffect, useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets, type Edge } from 'react-native-safe-area-context';
+import { SafeAreaInsetsContext, SafeAreaProvider, SafeAreaView, useSafeAreaInsets, type Edge } from 'react-native-safe-area-context';
 
 import { spacing, useTheme } from '../theme';
 
@@ -9,31 +9,44 @@ export type ScreenProps = {
   scroll?: boolean;
   /** 16 pt around the content. Turn off for lists that run edge to edge. */
   padded?: boolean;
-  /** Add 'top' on screens without a header. Ignored with `scroll`, where iOS insets the content. */
+  /**
+   * Where the content stays clear of the header, the tab bar and the edges of the iPhone: everywhere, unless you
+   * leave some out. Ignored with `scroll`, where iOS insets the content.
+   */
   edges?: readonly Edge[];
   /** Applied to the content, inside the scroll view when `scroll` is set. */
   style?: StyleProp<ViewStyle>;
 };
 
-const belowHeader: readonly Edge[] = ['left', 'right', 'bottom'];
+const everywhere: readonly Edge[] = ['top', 'left', 'right', 'bottom'];
+
+/** Until iOS has measured, for a screen with no provider around it, such as in a test. */
+const unmeasured = {
+  insets: { top: 0, left: 0, right: 0, bottom: 0 },
+  frame: { x: 0, y: 0, width: 0, height: 0 },
+};
 
 export function Screen({
   children,
   scroll = false,
   padded = true,
-  edges = belowHeader,
+  edges = everywhere,
   style,
 }: ScreenProps) {
   const { colors } = useTheme();
   const background = { backgroundColor: colors.background };
+  const isMeasured = useContext(SafeAreaInsetsContext) !== null;
   const [height, setHeight] = useState(0);
   const [insets, setInsets] = useState<number | null>(null);
 
   if (!scroll) {
     return (
-      <SafeAreaView edges={edges} style={[styles.fill, background]}>
-        <View style={[styles.fill, padded && styles.padded, style]}>{children}</View>
-      </SafeAreaView>
+      // Its own provider, as only one inside the screen knows the glass header and tab bar that lie over it.
+      <SafeAreaProvider initialMetrics={isMeasured ? undefined : unmeasured} style={[styles.fill, background]}>
+        <SafeAreaView edges={edges} style={styles.fill}>
+          <View style={[styles.fill, padded && styles.padded, style]}>{children}</View>
+        </SafeAreaView>
+      </SafeAreaProvider>
     );
   }
   // iOS adds the header, tab bar and home indicator to the content as insets. Content that only
