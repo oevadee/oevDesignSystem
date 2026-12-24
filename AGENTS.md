@@ -1,6 +1,6 @@
 # oevDesignSystem
 
-Shared design system for the oev apps (oevFits, oevBody). Expo SDK 58, TypeScript, iPhone with iOS 17+.
+Shared design system for the oev apps (oevFits, oevBody). Expo SDK 58, TypeScript, iPhone with iOS 27+.
 
 - [GUIDE.md](GUIDE.md) is what app builders read. Change it in the same pull request as the component it describes.
 - `src/tokens/` holds plain values and the theme sync, and is also used on the web. It must never import React Native or Expo.
@@ -14,7 +14,7 @@ Shared design system for the oev apps (oevFits, oevBody). Expo SDK 58, TypeScrip
 - Every theme passes 4.5:1 contrast. `src/tokens/colors.test.ts` guards this: never loosen it.
 - Never add a `prepare`, `prepack` or `install` script (so no Husky). pnpm would then refuse to install the package from GitHub. `pnpm install` turns on the hooks in `.githooks/` instead.
 - Packages with native code are peer dependencies, so an app has only one copy. They are marked optional, so a web app installs none of them.
-- iOS 26-only features, such as Liquid Glass, need a fallback for iOS 18.
+- The apps need iOS 27, so nothing needs a fallback for an older iOS. Glass still needs one for Reduce Transparency: `Glass` has it.
 - Use pnpm. Before finishing: `pnpm typecheck && pnpm test`.
 
 ## Commits and branches

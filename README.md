@@ -26,6 +26,8 @@ pnpm add github:oevadee/oevDesignSystem#v0.4.0
 
 ### On the iPhone
 
+The app needs iOS 27: `deploymentTarget` `27.0` in `app.json`, and a build made with Xcode 27.
+
 ```bash
 pnpm expo install expo-haptics expo-image expo-system-ui react-native-safe-area-context
 ```
