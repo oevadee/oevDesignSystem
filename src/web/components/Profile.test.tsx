@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { Avatar, Profile, ProfileForm, SignIn } from '.';
@@ -74,4 +74,12 @@ test('Avatar shows a person when there is no name', () => {
   view.rerender(<Avatar name="@ana" seed="x" />);
   expect(view.container.textContent).toBe('A');
   expect(view.container.querySelector('svg')).toBeNull();
+});
+
+test('Avatar falls back to the letter when the picture does not load, and tries a new one', () => {
+  const view = render(<Avatar name="Ana" url="old.jpg" />);
+  fireEvent.error(view.container.querySelector('img')!);
+  expect(view.container.textContent).toBe('A');
+  view.rerender(<Avatar name="Ana" url="new.jpg" />);
+  expect(view.container.querySelector('img')!.getAttribute('src')).toBe('new.jpg');
 });
