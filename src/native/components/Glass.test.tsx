@@ -1,9 +1,10 @@
 import { act, render, screen, userEvent } from '@testing-library/react-native';
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, View } from 'react-native';
 
-import { paletteFor, ThemeProvider } from '../theme';
+import { paletteFor, palettes, ThemeProvider } from '../theme';
 
 import { Button } from './Button';
+import { Glass } from './Glass';
 import { IconButton } from './IconButton';
 
 jest.mock('expo-system-ui', () => ({ setBackgroundColorAsync: async () => {} }));
@@ -35,6 +36,14 @@ test('a button is no glass unless it floats, and not while it is disabled', asyn
   expect(screen.queryByTestId('glass')).toBeNull();
   await view.rerender(<Button label="Add" floating disabled onPress={() => {}} />);
   expect(screen.queryByTestId('glass')).toBeNull();
+});
+
+test.each([false, true])('over a camera it keeps its own scheme, whatever the theme is (Reduce Transparency: %s)', async (on) => {
+  reduce.mockResolvedValue(on);
+  await render(<Glass scheme="light"><View testID="label" /></Glass>, { wrapper: ThemeProvider }); // The theme is dark.
+  await act(async () => {});
+  if (on) expect(screen.getByTestId('label').parent).toHaveStyle({ backgroundColor: palettes.light.surface });
+  else expect(screen.getByTestId('glass')).toHaveProp('colorScheme', 'light');
 });
 
 test('Reduce Transparency makes it a plain fill', async () => {
