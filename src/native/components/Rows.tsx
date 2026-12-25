@@ -34,12 +34,16 @@ export type RowProps = {
   onPress?: () => void;
   /** What VoiceOver says, when that is not the title and the lines. */
   label?: string;
+  /** For a row that shows more below it when pressed: whether it does now. */
+  isExpanded?: boolean;
+  /** What pressing it does, when that is not opening it, such as 'Move or delete'. */
+  hint?: string;
   /** After the words: a value, or buttons for a row that opens nothing. */
   children?: ReactNode;
 };
 
 /** One thing in a list: its name, the details, and what can be done with it. */
-export function Row({ title, lines = [], picture, onPress, label, children }: RowProps) {
+export function Row({ title, lines = [], picture, onPress, label, isExpanded, hint, children }: RowProps) {
   const shown = lines.filter((line) => !!line);
   const content = (
     <>
@@ -58,6 +62,8 @@ export function Row({ title, lines = [], picture, onPress, label, children }: Ro
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label ?? [title, ...shown].join(', ')}
+      accessibilityHint={hint}
+      accessibilityState={{ expanded: isExpanded }}
       onPress={onPress}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >

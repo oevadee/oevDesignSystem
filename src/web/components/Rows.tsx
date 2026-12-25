@@ -27,12 +27,14 @@ export type RowProps = {
   onPress?: () => void;
   /** What screen readers say, when that is not the title and the lines. */
   label?: string;
+  /** For a row that shows more below it when pressed: whether it does now. */
+  isExpanded?: boolean;
   /** After the words: a value, or buttons for a row that opens nothing. */
   children?: ReactNode;
 };
 
 /** One thing in a list: its name, the details, and what can be done with it. */
-export function Row({ title, lines = [], picture, href, onPress, label, children }: RowProps) {
+export function Row({ title, lines = [], picture, href, onPress, label, isExpanded, children }: RowProps) {
   const content = (
     <>
       {picture}
@@ -46,6 +48,12 @@ export function Row({ title, lines = [], picture, href, onPress, label, children
     </>
   );
   if (href) return <AppLink href={href} className="oev-row" aria-label={label}>{content}</AppLink>;
-  if (onPress) return <button type="button" className="oev-row" aria-label={label} onClick={() => onPress()}>{content}</button>;
+  if (onPress) {
+    return (
+      <button type="button" className="oev-row" aria-label={label} aria-expanded={isExpanded} onClick={() => onPress()}>
+        {content}
+      </button>
+    );
+  }
   return <div className="oev-row">{content}</div>;
 }

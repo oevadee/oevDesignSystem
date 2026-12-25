@@ -76,8 +76,8 @@ test('links go through the router of the app', () => {
 
 test('a row can be a button, and no rows leave nothing', async () => {
   const onPress = jest.fn();
-  const view = render(<Row title="Oats" onPress={onPress} />);
-  await userEvent.click(screen.getByRole('button', { name: 'Oats' }));
+  const view = render(<Row title="Oats" isExpanded={false} onPress={onPress} />);
+  await userEvent.click(screen.getByRole('button', { name: 'Oats', expanded: false }));
   expect(onPress).toHaveBeenCalledWith();
   view.rerender(<Rows>{[]}</Rows>);
   expect(view.container.innerHTML).toBe('');

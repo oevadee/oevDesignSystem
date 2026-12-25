@@ -17,13 +17,15 @@ test('a row says its title and details, and leaves out the empty ones', async ()
   const [open, remove] = [jest.fn(), jest.fn()];
   await render(
     <Rows>
-      <Row key="a" title="Oats" lines={['Breakfast · 60 g', null, '']} onPress={open} />
+      <Row key="a" title="Oats" lines={['Breakfast · 60 g', null, '']} hint="Move or delete" isExpanded onPress={open} />
       {null}
       <Row key="b" title="Milk"><Button label="Remove" onPress={remove} /></Row>
     </Rows>,
     inTheme,
   );
-  await userEvent.press(screen.getByRole('button', { name: 'Oats, Breakfast · 60 g' }));
+  const oats = screen.getByRole('button', { name: 'Oats, Breakfast · 60 g', expanded: true });
+  expect(oats.props.accessibilityHint).toBe('Move or delete');
+  await userEvent.press(oats);
   expect(open).toHaveBeenCalledTimes(1);
   await userEvent.press(screen.getByRole('button', { name: 'Remove' }));
   expect(remove).toHaveBeenCalledTimes(1);
