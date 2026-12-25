@@ -74,6 +74,11 @@ test('links go through the router of the app', () => {
   expect(within(screen.getByRole('list', { name: 'Meals' })).getAllByRole('listitem')).toHaveLength(1);
 });
 
+test('buttons beside a row are not in its link', () => {
+  render(<Row title="Bowl" href="/bowl" actions={<button>Washed</button>} />);
+  expect(screen.getByRole('link', { name: 'Bowl' }).contains(screen.getByRole('button', { name: 'Washed' }))).toBe(false);
+});
+
 test('a row can be a button, and no rows leave nothing', async () => {
   const onPress = jest.fn();
   const view = render(<Row title="Oats" isExpanded={false} onPress={onPress} />);

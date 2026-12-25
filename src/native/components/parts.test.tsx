@@ -32,6 +32,15 @@ test('a row says its title and details, and leaves out the empty ones', async ()
   expect(screen.queryByRole('button', { name: /Milk/ })).toBeNull();
 });
 
+test('buttons beside a row do not open it', async () => {
+  const [open, wash] = [jest.fn(), jest.fn()];
+  await render(<Row title="Bowl" onPress={open} actions={<Button label="Washed" onPress={wash} />} />, inTheme);
+  await userEvent.press(screen.getByRole('button', { name: 'Washed' }));
+  expect([open, wash].map((mock) => mock.mock.calls.length)).toEqual([0, 1]);
+  await userEvent.press(screen.getByRole('button', { name: 'Bowl' }));
+  expect(open).toHaveBeenCalledTimes(1);
+});
+
 test('no rows take no room', async () => {
   const view = await render(<Rows>{[]}</Rows>, inTheme);
   expect(view.toJSON()).toBeNull();

@@ -6,6 +6,8 @@ import { AppLink } from './LinkProvider';
 
 export type PageProps = {
   title: string;
+  /** Before the title, for a page about one thing, such as an `Avatar` of 64. */
+  picture?: ReactNode;
   /** One muted line below the title. */
   subtitle?: ReactNode;
   /** Where this page was opened from, such as `{ href: '/foods', label: 'Foods' }`. */
@@ -19,7 +21,7 @@ export type PageProps = {
 };
 
 /** One page below the `TopBar`: a centred column with the title, its actions, and the cards below each other. */
-export function Page({ title, subtitle, back, actions, width, className, children }: PageProps) {
+export function Page({ title, picture, subtitle, back, actions, width, className, children }: PageProps) {
   return (
     <div className={classes('oev-page', width && `oev-page-${width}`, className)}>
       {back ? (
@@ -29,6 +31,7 @@ export function Page({ title, subtitle, back, actions, width, className, childre
         </AppLink>
       ) : null}
       <div className="oev-page-head">
+        {picture}
         <div className="oev-page-title">
           <h1 className="oev-title">{title}</h1>
           {subtitle ? <p className="oev-muted">{subtitle}</p> : null}

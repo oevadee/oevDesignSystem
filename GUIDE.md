@@ -66,7 +66,7 @@ Import these from `oev-design-system/native`. On the web, see below.
 | `ThemedInput` | Any other text box. You set its padding and height |
 | `Card` | Everything that belongs together. Title, icon and `action` are optional. `onPress` makes all of it open something |
 | `SettingsCard` | A `Card` that always has a title and an icon, on settings and profile screens |
-| `Rows`, `Row` | The list in a card. `Rows` draws the hairlines; `RowPlace` does that for a `FlatList` |
+| `Rows`, `Row` | The list in a card. Buttons beside a row that opens something go in `actions`. `Rows` draws the hairlines; `RowPlace` does that for a `FlatList` |
 | `SearchField` | The round box that searches the list below it |
 | `FooterScreen` | A long form whose one or two buttons stay in reach |
 | `HeaderButton` | The `action` of a `TabStack` |
@@ -92,7 +92,7 @@ From `oev-design-system/navigation`:
 | `AppTabs` | The tab bar. Give it the tabs, it does the look |
 | `TabStack` | The `_layout` of every tab: a glass header with the title, and the profile at the top right |
 | `useModalOptions` | The `options` of every modal, with Cancel or Close at the top left |
-| `useConfirmDiscard` | Asks before a form with changes is closed, by its button or by swiping |
+| `useConfirmDiscard` | Asks before a form with changes is closed, by its button or by swiping. Call it where both saving and deleting can reach `leave` |
 | `useHeaderOptions` | The `screenOptions` of every `Stack` |
 | `useNavigationTheme` | The theme of `expo-router`, around the root `Stack` |
 
@@ -118,7 +118,7 @@ Icons are SF Symbols by name, such as `checkmark`.
 
 - `TopBar` is on every page: the app's name, the same places as the tabs in the same order, and the person on the right. Up to 640px wide the places move behind a menu button. Never build another bar or a sidebar.
 - `Page` is one centered column, 880px wide at most, with `md` at the sides and between cards. It starts with the title on the left and its actions on the right. A page that is one form has `width="form"`, and only a table has `width="wide"`.
-- A page opened from another one has `back`.
+- A page opened from another one has `back`. A page about one thing has its `picture` before the title.
 - A short form opens in a `Sheet` over the page. A long one is a page of its own, with `CancelButton` next to the save button. Both ask before changes are lost.
 - Buttons in a card are as wide as their words. Only a `Sheet`, a sign-in and a page with one form have a button over the full width.
 - Cards that are alike sit in a grid that fills the width: `repeat(auto-fill, minmax(min(300px, 100%), 1fr))`.

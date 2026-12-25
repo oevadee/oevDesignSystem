@@ -38,12 +38,14 @@ export type RowProps = {
   isExpanded?: boolean;
   /** What pressing it does, when that is not opening it, such as 'Move or delete'. */
   hint?: string;
-  /** After the words: a value, or buttons for a row that opens nothing. */
+  /** After the words, such as a value. Also buttons, for a row that opens nothing. */
   children?: ReactNode;
+  /** Buttons beside a row that opens something. They are not part of what opens it. */
+  actions?: ReactNode;
 };
 
 /** One thing in a list: its name, the details, and what can be done with it. */
-export function Row({ title, lines = [], picture, onPress, label, isExpanded, hint, children }: RowProps) {
+export function Row({ title, lines = [], picture, onPress, label, isExpanded, hint, children, actions }: RowProps) {
   const shown = lines.filter((line) => !!line);
   const content = (
     <>
@@ -57,25 +59,28 @@ export function Row({ title, lines = [], picture, onPress, label, isExpanded, hi
       {children}
     </>
   );
-  if (!onPress) return <View style={styles.row}>{content}</View>;
-  return (
+  if (!onPress) return <View style={styles.row}>{content}{actions}</View>;
+  const main = (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label ?? [title, ...shown].join(', ')}
       accessibilityHint={hint}
       accessibilityState={{ expanded: isExpanded }}
       onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.row, actions ? styles.main : null, pressed && styles.pressed]}
     >
       {content}
     </Pressable>
   );
+  return actions ? <View style={styles.beside}>{main}{actions}</View> : main;
 }
 
 const styles = StyleSheet.create({
   place: { paddingVertical: spacing.xs },
   next: { borderTopWidth: StyleSheet.hairlineWidth },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: minTouch, paddingVertical: spacing.xs },
+  main: { flex: 1 },
+  beside: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   pressed: { opacity: 0.7 },
   words: { flex: 1, gap: 2 },
 });

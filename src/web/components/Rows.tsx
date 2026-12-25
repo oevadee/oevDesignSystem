@@ -29,12 +29,14 @@ export type RowProps = {
   label?: string;
   /** For a row that shows more below it when pressed: whether it does now. */
   isExpanded?: boolean;
-  /** After the words: a value, or buttons for a row that opens nothing. */
+  /** After the words, such as a value. Also buttons, for a row that opens nothing. */
   children?: ReactNode;
+  /** Buttons beside a row that opens something. They are not part of what opens it. */
+  actions?: ReactNode;
 };
 
 /** One thing in a list: its name, the details, and what can be done with it. */
-export function Row({ title, lines = [], picture, href, onPress, label, isExpanded, children }: RowProps) {
+export function Row({ title, lines = [], picture, href, onPress, label, isExpanded, children, actions }: RowProps) {
   const content = (
     <>
       {picture}
@@ -47,13 +49,13 @@ export function Row({ title, lines = [], picture, href, onPress, label, isExpand
       {children}
     </>
   );
-  if (href) return <AppLink href={href} className="oev-row" aria-label={label}>{content}</AppLink>;
-  if (onPress) {
-    return (
-      <button type="button" className="oev-row" aria-label={label} aria-expanded={isExpanded} onClick={() => onPress()}>
-        {content}
-      </button>
-    );
-  }
-  return <div className="oev-row">{content}</div>;
+  if (!href && !onPress) return <div className="oev-row">{content}{actions}</div>;
+  const main = href ? (
+    <AppLink href={href} className="oev-row" aria-label={label}>{content}</AppLink>
+  ) : (
+    <button type="button" className="oev-row" aria-label={label} aria-expanded={isExpanded} onClick={() => onPress?.()}>
+      {content}
+    </button>
+  );
+  return actions ? <div className="oev-row-beside">{main}{actions}</div> : main;
 }
