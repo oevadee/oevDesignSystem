@@ -1,11 +1,11 @@
-import { screen, userEvent } from '@testing-library/react-native';
-import { Stack, ThemeProvider as NavigationThemeProvider } from 'expo-router';
+import { act, screen, userEvent } from '@testing-library/react-native';
+import { Stack, useRouter, ThemeProvider as NavigationThemeProvider } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
-import { Text } from 'react-native';
+import { Alert, Pressable, Text } from 'react-native';
 
 import { paletteFor, ThemeProvider } from '../theme';
 
-import { AppTabs, TabStack, useHeaderOptions, useNavigationTheme } from '.';
+import { AppTabs, TabStack, useConfirmDiscard, useHeaderOptions, useModalOptions, useNavigationTheme } from '.';
 
 jest.mock('expo-system-ui', () => ({ setBackgroundColorAsync: async () => {} }));
 
@@ -54,4 +54,71 @@ test('every tab has its title and the profile in the header', async () => {
   expect(screen.getByText('Activity')).toBeOnTheScreen();
   await userEvent.press(screen.getByRole('button', { name: 'Profile' }));
   expect(onPress).toHaveBeenCalledTimes(1);
+});
+
+let form = { isChanged: false, save: () => {} };
+function Form() {
+  const router = useRouter();
+  const leave = useConfirmDiscard(form.isChanged);
+  form.save = () => leave(() => router.back());
+  return <Pressable accessibilityRole="button" accessibilityLabel="Save" onPress={form.save}><Text>Form</Text></Pressable>;
+}
+function Modals() {
+  const modal = useModalOptions();
+  return (
+    <Stack>
+      <Stack.Screen name="index" />
+      <Stack.Screen name="form" options={modal('New food')} />
+    </Stack>
+  );
+}
+const openForm = async (isChanged: boolean) => {
+  form.isChanged = isChanged;
+  await renderRouter(
+    { _layout: { unstable_settings: { initialRouteName: 'index' }, default: () => <ThemeProvider><Modals /></ThemeProvider> }, index: () => <Text>Foods</Text>, form: Form },
+    { initialUrl: '/form' },
+  );
+};
+
+test('Cancel closes a form that has no changes', async () => {
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  await openForm(false);
+  await userEvent.press(screen.getByRole('button', { name: 'Cancel' }));
+  expect(alert).not.toHaveBeenCalled();
+  expect(screen).toHavePathname('/');
+});
+
+test('Cancel asks when there are changes, and saving does not', async () => {
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  await openForm(true);
+  await userEvent.press(screen.getByRole('button', { name: 'Cancel' }));
+  expect(screen).toHavePathname('/form');
+  expect(alert.mock.lastCall![0]).toBe('Discard your changes?');
+  alert.mockClear();
+  await userEvent.press(screen.getByRole('button', { name: 'Save' }));
+  expect(alert).not.toHaveBeenCalled();
+  expect(screen).toHavePathname('/');
+});
+
+test('Discard does nothing once saving has closed the form behind the question', async () => {
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  form.isChanged = true;
+  let open = () => {};
+  const Foods = () => {
+    const router = useRouter();
+    open = () => router.push('/form');
+    return <Text>Foods</Text>;
+  };
+  const Home = () => {
+    const router = useRouter();
+    return <Pressable accessibilityRole="button" accessibilityLabel="Foods" onPress={() => router.push('/list')}><Text>Home</Text></Pressable>;
+  };
+  await renderRouter({ _layout: () => <ThemeProvider><Modals /></ThemeProvider>, index: Home, list: Foods, form: Form });
+  await userEvent.press(screen.getByRole('button', { name: 'Foods' }));
+  await act(async () => open());
+  await userEvent.press(screen.getByRole('button', { name: 'Cancel' }));
+  await act(async () => form.save());
+  expect(screen).toHavePathname('/list');
+  await act(async () => alert.mock.lastCall![2]![1]!.onPress!());
+  expect(screen).toHavePathname('/list');
 });

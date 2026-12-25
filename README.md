@@ -22,7 +22,7 @@ There is no plain `oev-design-system` import, so a web app cannot load React Nat
 It is installed straight from GitHub by version tag. There is no build step: apps compile the TypeScript source.
 
 ```bash
-pnpm add github:oevadee/oevDesignSystem#v0.6.1
+pnpm add github:oevadee/oevDesignSystem#v0.7.0
 ```
 
 ### On the iPhone
@@ -85,15 +85,19 @@ import { AppTabs } from 'oev-design-system/navigation';
 A web app installs the same package and needs only React. The Expo packages are optional peers, so pnpm does not install them:
 
 ```tsx
-import { createThemeStore, ThemeProvider } from 'oev-design-system/web';
+import { createThemeStore, LinkProvider, ThemeProvider } from 'oev-design-system/web';
 import 'oev-design-system/web.css';
 
 // Made once, outside the component. `variables` is only for colors of the app's own.
 const theme = createThemeStore({ storageKey: 'my-app.theme' });
 theme.apply();
 
-<ThemeProvider store={theme}>{children}</ThemeProvider>
+<ThemeProvider store={theme}>
+  <LinkProvider link={Link}>{children}</LinkProvider>
+</ThemeProvider>
 ```
+
+`LinkProvider` takes the link of the app's router, such as `next/link`. Without it, every link loads the page again.
 
 A light theme would flash dark before the script loads. This line in the `<head>` of `index.html` prevents it:
 

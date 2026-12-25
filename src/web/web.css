@@ -52,10 +52,12 @@
 
 /* Focus, the same everywhere */
 .oev-button:focus-visible, .oev-icon-button:focus-visible, .oev-chip:focus-visible, .oev-switch-row:focus-visible,
+.oev-row:focus-visible, .oev-place:focus-visible, .oev-bar-person:focus-visible, .oev-back:focus-visible,
 .oev-segment:has(:focus-visible), .oev-swatch:has(:focus-visible) {
   outline: 2px solid var(--oev-accent-text);
   outline-offset: 2px;
 }
+.oev-row, .oev-place, .oev-back { border-radius: var(--oev-radius-sm); }
 
 /* Button */
 .oev-button {
@@ -117,6 +119,10 @@ button.oev-chip, .oev-segment { cursor: pointer; }
 .oev-input:focus { outline: 2px solid var(--oev-accent-text); outline-offset: -1px; border-color: transparent; }
 .oev-input[aria-invalid='true'] { border-color: var(--oev-danger); }
 .oev-input:disabled { opacity: 0.4; }
+.oev-text-area { padding-block: 10px; resize: vertical; }
+.oev-search { position: relative; }
+.oev-search > svg { position: absolute; top: 0; bottom: 0; left: 14px; margin: auto; color: var(--oev-text-muted); pointer-events: none; }
+.oev-search .oev-input { padding: 0 var(--oev-spacing-md) 0 40px; border-radius: var(--oev-radius-full); }
 
 /* Switch */
 .oev-switch-row {
@@ -139,12 +145,29 @@ button.oev-chip, .oev-segment { cursor: pointer; }
   display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: var(--oev-spacing-md);
   border: 1px solid var(--oev-line); border-radius: var(--oev-radius-lg); background: var(--oev-surface); color: var(--oev-text);
 }
+/* As wide as their words. Only a page that is one form has buttons over the full width. */
+.oev-card > .oev-button:not(.oev-large) { align-self: flex-start; }
+.oev-page:not(.oev-page-form) > .oev-button:not(.oev-large) { justify-self: start; }
+.oev-page-form .oev-card > .oev-button { align-self: stretch; }
 .oev-card-head { display: flex; align-items: center; gap: 12px; }
 .oev-card-icon {
   flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px;
   background: var(--oev-accent-soft); color: var(--oev-accent-text);
 }
 .oev-card-action { flex: none; margin-left: auto; }
+
+/* Rows in a card */
+.oev-rows { list-style: none; min-width: 0; margin: 0; padding: 0; }
+.oev-rows > li + li { border-top: 1px solid var(--oev-line); }
+.oev-row {
+  display: flex; align-items: center; gap: var(--oev-spacing-md); width: 100%; min-height: var(--oev-min-touch); padding: var(--oev-spacing-sm) 0;
+  border: 0; background: none; color: var(--oev-text); font: inherit; text-align: left; text-decoration: none;
+}
+button.oev-row { cursor: pointer; }
+.oev-row-beside { display: flex; align-items: center; gap: var(--oev-spacing-sm); }
+.oev-row-beside > .oev-row { flex: 1; min-width: 0; }
+.oev-row-words { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.oev-row-title { display: block; }
 
 /* Settings */
 .oev-settings { display: flex; flex-direction: column; gap: var(--oev-spacing-md); min-width: 0; }
@@ -175,6 +198,59 @@ button.oev-chip, .oev-segment { cursor: pointer; }
 .oev-sign-in-words { display: flex; flex-direction: column; align-items: center; gap: var(--oev-spacing-sm); text-align: center; }
 .oev-sign-in-note { text-align: center; }
 
+/* The bar at the top. TopBar.tsx closes the menu above 640px. */
+.oev-bar { border-bottom: 1px solid var(--oev-line); }
+.oev-bar-content { display: flex; align-items: center; max-width: 880px; margin: 0 auto; padding: var(--oev-spacing-sm) var(--oev-spacing-md); }
+.oev-brand { display: inline-flex; align-items: center; gap: var(--oev-spacing-sm); font-weight: 600; }
+.oev-brand-logo { display: inline-flex; color: var(--oev-accent-text); }
+.oev-bar-places { display: flex; gap: var(--oev-spacing-lg); margin: 0 var(--oev-spacing-md) 0 auto; }
+.oev-place { display: flex; align-items: center; gap: var(--oev-spacing-sm); min-height: var(--oev-min-touch); color: var(--oev-text-muted); text-decoration: none; }
+.oev-place[aria-current] { color: var(--oev-accent-text); font-weight: 600; }
+.oev-bar-end { display: flex; align-items: center; gap: var(--oev-spacing-xs); }
+.oev-bar-person { display: grid; place-items: center; width: var(--oev-min-touch); height: var(--oev-min-touch); border-radius: 50%; text-decoration: none; }
+.oev-bar-person[aria-current] .oev-avatar { outline: 2px solid var(--oev-accent-text); outline-offset: 2px; }
+.oev-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--oev-accent-text); }
+.oev-bar-menu { position: relative; display: none; }
+.oev-bar-menu > .oev-dot { position: absolute; top: 0; right: 0; }
+@media (max-width: 640px) { .oev-bar-places { display: none; } .oev-bar-end { margin-left: auto; } .oev-bar-menu { display: inline-flex; } }
+
+/* The browser drops an element's place on top as soon as it closes, so the place is set here for the way out. */
+.oev-menu {
+  position: fixed; inset: 0 0 0 auto; z-index: 1; width: min(300px, 85vw); height: 100dvh; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; border-left: 1px solid var(--oev-line); background: var(--oev-surface); color: var(--oev-text);
+  overflow-y: auto; overscroll-behavior: contain; transform: translateX(100%);
+  transition: transform 0.25s ease-out, display 0.25s allow-discrete, overlay 0.25s allow-discrete;
+}
+.oev-menu::backdrop { background: rgb(0 0 0 / 0.6); opacity: 0; transition: opacity 0.25s, display 0.25s allow-discrete, overlay 0.25s allow-discrete; }
+.oev-menu[open] { transform: none; }
+.oev-menu[open]::backdrop { opacity: 1; }
+@starting-style {
+  .oev-menu[open] { transform: translateX(100%); }
+  .oev-menu[open]::backdrop { opacity: 0; }
+}
+html:has(.oev-menu[open]) { overflow: hidden; }
+.oev-menu-content { min-height: 100%; padding: var(--oev-spacing-sm) var(--oev-spacing-md); }
+.oev-menu-head, .oev-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: var(--oev-spacing-sm); }
+.oev-menu-places { display: grid; margin-top: var(--oev-spacing-sm); }
+.oev-menu-places > .oev-place { font-size: 17px; }
+.oev-menu-places > .oev-place + .oev-place { border-top: 1px solid var(--oev-line); border-radius: 0; }
+
+/* Page */
+.oev-page {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--oev-spacing-md); max-width: 880px; margin: 0 auto;
+  padding: var(--oev-spacing-lg) var(--oev-spacing-md) var(--oev-spacing-xxl);
+}
+.oev-page-form { max-width: 432px; }
+.oev-page-wide { max-width: 1200px; }
+.oev-page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--oev-spacing-sm) var(--oev-spacing-md); min-height: var(--oev-min-touch); }
+.oev-page-title { flex: 1 1 160px; min-width: 0; overflow-wrap: anywhere; }
+.oev-page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--oev-spacing-sm); }
+.oev-back {
+  display: flex; align-items: center; justify-self: start; gap: var(--oev-spacing-xs); min-height: var(--oev-min-touch);
+  margin: calc(-1 * var(--oev-spacing-sm)) 0 calc(-1 * var(--oev-spacing-sm)) calc(-1 * var(--oev-spacing-xs));
+  color: var(--oev-accent-text); text-decoration: none;
+}
+
 /* Dialog */
 .oev-dialog {
   width: min(420px, calc(100vw - 32px)); padding: 0; border: 1px solid var(--oev-line); border-radius: var(--oev-radius-lg);
@@ -183,6 +259,11 @@ button.oev-chip, .oev-segment { cursor: pointer; }
 .oev-dialog::backdrop { background: rgb(0 0 0 / 0.6); }
 .oev-dialog-content { display: flex; flex-direction: column; gap: 12px; padding: var(--oev-spacing-lg); }
 .oev-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; margin-top: var(--oev-spacing-xs); }
+
+/* Sheet */
+.oev-sheet { width: min(520px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow-y: auto; }
+.oev-sheet-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--oev-spacing-md); padding: var(--oev-spacing-lg); }
+@media (max-width: 640px) { .oev-sheet-content { padding: var(--oev-spacing-md); } }
 
 /* Empty and loading */
 .oev-empty {
@@ -209,6 +290,7 @@ button.oev-chip, .oev-segment { cursor: pointer; }
 @media (hover: hover) {
   .oev-button:hover:enabled, a.oev-button:hover, .oev-icon-button:hover:enabled { opacity: 0.85; }
   button.oev-chip:hover:enabled, .oev-segment:hover:has(:enabled) { border-color: var(--oev-accent); }
+  a.oev-row:hover .oev-row-title, button.oev-row:hover .oev-row-title, .oev-place:hover { color: var(--oev-accent-text); }
 }
 
 /* Fingers: Apple's 44 points, and 16px text so that iOS does not zoom in on a text box. */
@@ -220,7 +302,7 @@ button.oev-chip, .oev-segment { cursor: pointer; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .oev-button, .oev-icon-button, .oev-chip, .oev-segment, .oev-switch, .oev-switch::after { transition: none; }
+  .oev-button, .oev-icon-button, .oev-chip, .oev-segment, .oev-switch, .oev-switch::after, .oev-menu, .oev-menu::backdrop { transition: none; }
   /* Still says "busy", without turning. */
   .oev-spinner { animation: oev-pulse 2s ease-in-out infinite; }
 }

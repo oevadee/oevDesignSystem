@@ -25,6 +25,8 @@ export type ButtonProps = {
   /** Only when `label` alone is unclear out of context. */
   accessibilityLabel?: string;
   accessibilityHint?: string;
+  /** Only where the button has no room to grow, such as a footer that never scrolls. */
+  maxFontSizeMultiplier?: number;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 };
@@ -48,6 +50,7 @@ export function Button({
   disabled = false,
   accessibilityLabel = label,
   accessibilityHint,
+  maxFontSizeMultiplier,
   style,
   testID,
 }: ButtonProps) {
@@ -97,7 +100,7 @@ export function Button({
             style={large ? styles.largeIcon : styles.icon}
           />
         ) : null}
-        <Text color={textColor[variant]} style={[styles.label, large && styles.largeLabel]}>
+        <Text color={textColor[variant]} maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.label, large && styles.largeLabel]}>
           {label}
         </Text>
       </View>
