@@ -1,6 +1,6 @@
 {
   "name": "oev-design-system",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "description": "The design system of the oev apps: themes, components and rules.",
   "private": true,
   "packageManager": "pnpm@11.29.1",
