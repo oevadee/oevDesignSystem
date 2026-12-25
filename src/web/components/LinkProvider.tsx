@@ -25,5 +25,6 @@ export function LinkProvider({ link, children }: { link: ComponentType<LinkProps
 /** A link of the app, for the parts of this library. */
 export function AppLink(props: LinkProps) {
   const Link = useContext(LinkContext);
+  // eslint-disable-next-line react-hooks/static-components -- The app gives one link, and never another.
   return Link ? <Link {...props} /> : <a {...props} />;
 }

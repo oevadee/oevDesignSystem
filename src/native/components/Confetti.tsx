@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Animated, Easing, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { useTheme } from '../theme';
@@ -50,7 +50,7 @@ export function Confetti({ burst }: { burst: number }) {
 }
 
 function Bit({ piece, width, height, color }: { piece: Piece; width: number; height: number; color: string }) {
-  const progress = useRef(new Animated.Value(0)).current;
+  const [progress] = useState(() => new Animated.Value(0));
   useEffect(() => {
     const run = Animated.timing(progress, {
       toValue: 1,

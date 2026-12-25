@@ -17,7 +17,6 @@ import {
   type AccentTheme,
   type Colors,
   type ColorScheme,
-  type ThemeChoice,
   type ThemePreference,
   type ThemeStorage,
 } from '../../tokens';
