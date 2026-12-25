@@ -145,6 +145,10 @@ button.oev-chip, .oev-segment { cursor: pointer; }
   display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: var(--oev-spacing-md);
   border: 1px solid var(--oev-line); border-radius: var(--oev-radius-lg); background: var(--oev-surface); color: var(--oev-text);
 }
+/* As wide as their words. Only a page that is one form has buttons over the full width. */
+.oev-card > .oev-button:not(.oev-large) { align-self: flex-start; }
+.oev-page:not(.oev-page-form) > .oev-button:not(.oev-large) { justify-self: start; }
+.oev-page-form .oev-card > .oev-button { align-self: stretch; }
 .oev-card-head { display: flex; align-items: center; gap: 12px; }
 .oev-card-icon {
   flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px;
@@ -160,6 +164,8 @@ button.oev-chip, .oev-segment { cursor: pointer; }
   border: 0; background: none; color: var(--oev-text); font: inherit; text-align: left; text-decoration: none;
 }
 button.oev-row { cursor: pointer; }
+.oev-row-beside { display: flex; align-items: center; gap: var(--oev-spacing-sm); }
+.oev-row-beside > .oev-row { flex: 1; min-width: 0; }
 .oev-row-words { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .oev-row-title { display: block; }
 
