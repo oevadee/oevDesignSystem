@@ -16,15 +16,18 @@ Shared design system for the oev apps (oevFits, oevBody, oevPets). Expo SDK 58, 
 - Never add a `prepare`, `prepack` or `install` script (so no Husky). pnpm would then refuse to install the package from GitHub. `pnpm install` turns on the hooks in `.githooks/` instead.
 - Packages with native code are peer dependencies, so an app has only one copy. They are marked optional, so a web app installs none of them.
 - The apps need iOS 27, so nothing needs a fallback for an older iOS. Glass still needs one for Reduce Transparency: `Glass` has it.
-- Use pnpm. Before finishing: `pnpm typecheck && pnpm test`.
+- Use pnpm, never npm or yarn.
 
 ## Commits and branches
 
-- Conventional Commits, with the part that changed as the scope: `feat(tokens): …`, `fix(components): …`, `feat(theme): …`, `docs: …`, `chore: …`. commitlint checks them in the commit hook and on every pull request.
-- One commit is one idea. A new component, its test and its line in the guide go together; a color change goes on its own.
-- Name a branch after what it delivers: `feat/<name>`, `fix/<name>`, `docs/<name>`, `chore/<name>`. Never `claude/…`.
-- One branch and pull request per topic, always from the latest `main`.
-- Say why in the body when the subject does not make it obvious. Mark a change that breaks apps with `!`, such as `feat(theme)!: …`.
+The same in every oev repository, apart from the scopes and the last line. Change it in all of them.
+
+- Conventional Commits: `type(scope): summary`. The scope is the part that changed: `tokens`, `theme`, `components`, `native`, `web`, `deps` or `release`. Leave it out when a change touches all of them. commitlint checks them on every commit and pull request.
+- One commit is one idea, with its test. Say why in the body when the subject does not make it obvious. A new component, its test and its line in the guide go together; a color change goes on its own. Mark a change that breaks apps with `!`, such as `feat(theme)!: …`.
+- The default branch is `master`.
+- Name a branch after what it delivers: `feat/<name>`, `fix/<name>`, `refactor/<name>`, `docs/<name>`, `chore/<name>`. Never `claude/…`.
+- One branch and pull request per topic, always from the latest `master`.
+- Before finishing: `pnpm typecheck && pnpm test`.
 
 ## Releasing
 
