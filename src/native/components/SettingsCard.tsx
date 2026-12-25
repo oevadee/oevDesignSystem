@@ -1,33 +1,8 @@
-import { Image } from 'expo-image';
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
 
-import { radius, spacing, useTheme } from '../theme';
+import { Card } from './Card';
 
-import { Text } from './Text';
-
-/** One group of settings: an icon in the theme colour, a title, and the controls on a card. */
+/** One group of settings: a `Card` that always has an icon and a title. */
 export function SettingsCard({ title, icon, children }: { title: string; icon: string; children: ReactNode }) {
-  const { colors } = useTheme();
-  return (
-    <View style={[styles.card, { backgroundColor: colors.surface }]}>
-      <View style={styles.head}>
-        <View style={[styles.badge, { backgroundColor: colors.accentSoft }]}>
-          <Image source={`sf:${icon}`} tintColor={colors.accentText} style={styles.icon} />
-        </View>
-        <Text variant="heading" style={styles.title}>
-          {title}
-        </Text>
-      </View>
-      {children}
-    </View>
-  );
+  return <Card title={title} icon={icon}>{children}</Card>;
 }
-
-const styles = StyleSheet.create({
-  card: { borderRadius: radius.lg, borderCurve: 'continuous', padding: spacing.md, gap: spacing.md },
-  head: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm + 4 },
-  badge: { width: 34, height: 34, borderRadius: radius.md - 2, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center' },
-  icon: { width: 19, height: 19 },
-  title: { flex: 1, fontSize: 18, fontWeight: '700' },
-});

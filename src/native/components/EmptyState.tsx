@@ -2,13 +2,14 @@ import { StyleSheet, View } from 'react-native';
 
 import { spacing } from '../theme';
 
-import { Button } from './Button';
+import { Button, type ButtonVariant } from './Button';
 import { Text } from './Text';
 
 export type EmptyStateProps = {
   title: string;
   body?: string;
-  action?: { label: string; onPress: () => void };
+  /** `variant` is `primary` unless the screen has another main button. */
+  action?: { label: string; onPress: () => void; variant?: ButtonVariant };
 };
 
 export function EmptyState({ title, body, action }: EmptyStateProps) {
@@ -22,7 +23,7 @@ export function EmptyState({ title, body, action }: EmptyStateProps) {
           {body}
         </Text>
       ) : null}
-      {action ? <Button label={action.label} onPress={action.onPress} style={styles.action} /> : null}
+      {action ? <Button {...action} style={styles.action} /> : null}
     </View>
   );
 }
